@@ -78,6 +78,7 @@
 - **Data Stellarum**: Catalogus Stellarum Clararum Yalensis, per [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause).
 - **Tabula Romana**: Digital Atlas of the Roman Empire (DARE), per [klokantech/roman-empire](https://github.com/klokantech/roman-empire).
 - **Viae Romanae**: [Itiner-e](https://itiner-e.org/), editio stabilis MMXXIV (de Soto, Pažout, Brughmans et al., _Scientific Data_ 2025, [doi:10.5281/zenodo.17122148](https://doi.org/10.5281/zenodo.17122148)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Lineae per `scripts/buildRomanRoads.ts` simplificatae sunt.
+- **Prospectus Romanus**: montes nebulosi, lacus et colores caeli ex [_Imaginary Horizons_](https://codepen.io/editor/cliffpyles/pen/01a20a70-36e1-70b0-803b-60f54959ea82) Cliff Pyles (MMXXVI) sumpti sunt, [licentia MIT](https://opensource.org/license/mit), TypeScript et SVG rescripti (`utils/romanHorizon.ts`, `utils/romanHorizonPalette.ts`).
 
 ## 🚀 Quomodo Instituatur
 

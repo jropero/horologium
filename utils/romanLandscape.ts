@@ -1,7 +1,7 @@
 /**
  * Procedural landscape of the Roman hero (300×200 viewBox, ground line y = 180).
  *
- * Back to front: two mountain ridges, a long aqueduct across the plain (its
+ * Back to front (the mountains behind are `utils/romanHorizon.ts`): a long aqueduct across the plain (its
  * arches are real holes, so the sky shows through), the monuments on the two
  * hills left and right of the sundial, and dark foreground trees that frame the
  * view. The centre (x 100–200) stays free of monuments for the instrument.
@@ -20,7 +20,6 @@ import {
   SCENE_X1,
   ShapeDraw,
   buildShape,
-  ridge,
   seededRandom,
   tufts as grassTufts,
 } from './sceneKit';
@@ -41,9 +40,8 @@ export type MonumentKind =
 
 export type Monument = SceneMonument<MonumentKind>;
 
+/** The mountains behind are the horizon backdrop (utils/romanHorizon.ts). */
 export interface RomanLandscape {
-  ridgeFar: string;
-  ridgeNear: string;
   aqueduct: string;
   /** Channel line along the top of the aqueduct. */
   aqueductDetail: string;
@@ -314,21 +312,8 @@ const isTree = (kind: MonumentKind) => kind === 'cypress' || kind === 'pine';
 
 export const generateRomanLandscape = (seed: number): RomanLandscape => {
   const rand = seededRandom(seed);
-
-  // Mountains: sums of sines with seeded phases.
-  const phase = Array.from({ length: 5 }, () => rand() * Math.PI * 2);
-  const ridgeFar = ridge(
-    x =>
-      157 -
-      6 * Math.sin(x * 0.021 + phase[0]) -
-      4 * Math.sin(x * 0.047 + phase[1]) -
-      2 * Math.sin(x * 0.11 + phase[2]),
-    184,
-  );
-  const ridgeNear = ridge(
-    x => 169 - 3.5 * Math.sin(x * 0.03 + phase[3]) - 2.5 * Math.sin(x * 0.071 + phase[4]),
-    184,
-  );
+  // Five draws once shaped the old ridges; skipping them keeps each day's city unchanged.
+  for (let i = 0; i < 5; i++) rand();
 
   // Aqueduct: deck at y 164–167.4, arches open down to the ground.
   const PITCH = 6.5;
@@ -376,8 +361,6 @@ export const generateRomanLandscape = (seed: number): RomanLandscape => {
   ];
 
   return {
-    ridgeFar,
-    ridgeNear,
     aqueduct: aq.toString(),
     aqueductDetail,
     // Trees after buildings: they stand in front of the walls.

@@ -26,8 +26,6 @@ describe('generateRomanLandscape', () => {
     for (const seed of SEEDS) {
       const land = generateRomanLandscape(seed);
       const paths = [
-        land.ridgeFar,
-        land.ridgeNear,
         land.aqueduct,
         land.tufts,
         ...[...land.monuments, ...land.foreground].flatMap(m => [
@@ -88,9 +86,9 @@ describe('visible span', () => {
     return [Math.min(...xs), Math.max(...xs)];
   };
 
-  it('ground, ridges and aqueduct cover the whole visible width', () => {
+  it('ground and aqueduct cover the whole visible width', () => {
     const land = generateRomanLandscape(20261117);
-    for (const d of [GROUND_TOP, land.ridgeFar, land.ridgeNear, land.aqueduct]) {
+    for (const d of [GROUND_TOP, land.aqueduct]) {
       const [min, max] = spans(d);
       expect(min).toBeLessThanOrEqual(SCENE_X0);
       expect(max).toBeGreaterThanOrEqual(SCENE_X1);

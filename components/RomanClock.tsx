@@ -16,6 +16,7 @@ import { OVID_ASTRONOMICAL_EVENTS } from '../utils/ovidFastiData';
 import { RAIN_INTENSITY, generateWeatherParticles } from '../utils/weatherParticles';
 import WeatherSvgEffects from './WeatherSvgEffects';
 import { getMoonLimbTilt, getSunAltitude, getTwilightTimes } from '../utils/solar';
+import { horizonPalette, horizonSkyGradient } from '../utils/romanHorizonPalette';
 import './RomanClock.css';
 
 interface RomanClockProps {
@@ -144,6 +145,13 @@ function RomanClock({
   const windGusts = weather?.current.windGusts ?? 0;
   const isOffline = !!weather?.isOffline || !!weather?.aurora;
 
+  // Rome's panoramic hero: one palette for the HTML sky and the horizon backdrop.
+  const panoramicRome = civilization === 'rome' && !classicHero;
+  const isMorning = romanTime.isDay ? progressPercent < 0.5 : progressPercent > 0.5;
+  const horizon = panoramicRome
+    ? horizonPalette({ sunAltitude, isMorning, weatherCond, seed: skylineSeed })
+    : null;
+
   if (loading) {
     return (
       <div className="roman-clock__loading">
@@ -154,6 +162,7 @@ function RomanClock({
 
   // eslint-disable-next-line sonarjs/cognitive-complexity
   const getSkyGradient = () => {
+    if (horizon) return horizonSkyGradient(horizon);
     if (weatherCond === 'fog') {
       if (romanTime.isDay)
         return 'linear-gradient(to bottom, #8aabcc 0%, #c5d8e4 55%, #e5e7eb 100%)';
@@ -297,7 +306,7 @@ function RomanClock({
         auroraLayers={weather?.auroraLayers}
       />
     );
-  } else if (civilization === 'rome') {
+  } else if (horizon) {
     heroScene = (
       <RomanScene
         seed={skylineSeed}
@@ -309,6 +318,7 @@ function RomanClock({
         starOpacity={starOpacity}
         weatherCond={weatherCond}
         aurora={isOffline}
+        horizon={horizon}
       >
         {weatherLayer}
       </RomanScene>

@@ -1,0 +1,44 @@
+/* Horizon backdrop of Rome's panoramic hero (RomanScene.tsx, utils/romanHorizon.ts).
+   Derived from "Imaginary Horizons" © 2026 Cliff Pyles, MIT License.
+   Colours come from the --rh-* variables RomanScene sets from horizonPalette(). */
+
+.rh-glow {
+  pointer-events: none;
+}
+
+.rh-trees {
+  fill: color-mix(in oklab, var(--rh-haze) 28%, var(--rh-land-deep));
+}
+
+.rh-ice {
+  fill: color-mix(in oklab, var(--rh-sky-horizon) 55%, #eef3f8);
+  opacity: 0.9;
+}
+
+.rh-ripple {
+  fill: color-mix(in oklab, var(--rh-sky-horizon) 22%, transparent);
+}
+
+.rh-shore {
+  stroke: color-mix(in oklab, var(--rh-sky-horizon) 50%, transparent);
+  stroke-width: 0.25;
+}
+
+.rh-glitter {
+  fill: var(--rh-orb);
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  animation: rhGlitter 3s ease-in-out infinite alternate;
+}
+
+@keyframes rhGlitter {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rh-glitter {
+    animation: none;
+  }
+}
