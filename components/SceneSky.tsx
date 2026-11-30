@@ -14,12 +14,12 @@ const CY = 180;
 const R = 120;
 
 const f = (v: number) => Math.round(v * 100) / 100;
-const onPath = (angle: number, radius = R) => ({
+export const onPath = (angle: number, radius = R) => ({
   x: f(CX + radius * Math.cos(angle)),
   y: f(CY - radius * Math.sin(angle)),
 });
 /** Angle of the body after `progress` (0–1) of the twelve hours: left → top → right. */
-const angleAt = (progress: number) => Math.PI - progress * Math.PI;
+export const angleAt = (progress: number) => Math.PI - progress * Math.PI;
 
 // ── Stars (fixed: the same sky every night) ────────────────────────────────
 const rand = seededRandom(354);

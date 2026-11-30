@@ -13,17 +13,22 @@ import './SceneKit.css';
 export const sceneUid = (reactId: string, prefix: string) =>
   `${prefix}${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
-/** Root <g> of a scene: applies the light variables and the state classes. */
+/**
+ * Root <g> of a scene: applies the light variables and the state classes.
+ * `vars` adds civilization-specific variables (e.g. Rome's horizon palette) to
+ * the same style, so they inherit into <defs> gradients too.
+ */
 export const SceneRoot: React.FC<{
   light: SceneLight;
   weatherCond: WeatherCondition;
+  vars?: Record<string, string>;
   children: React.ReactNode;
-}> = ({ light, weatherCond, children }) => (
+}> = ({ light, weatherCond, vars, children }) => (
   <g
     className={['scene', light.lit && 'scene--lit', weatherCond === 'snow' && 'scene--snow']
       .filter(Boolean)
       .join(' ')}
-    style={sceneLightStyle(light) as React.CSSProperties}
+    style={{ ...sceneLightStyle(light), ...vars } as React.CSSProperties}
   >
     {children}
   </g>

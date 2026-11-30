@@ -10,7 +10,7 @@ import {
 import { SceneLight } from '../utils/sceneKit';
 import { generateRomanHorizon } from '../utils/romanHorizon';
 import { HorizonPalette } from '../utils/romanHorizonPalette';
-import SceneSky from './SceneSky';
+import SceneSky, { angleAt, onPath } from './SceneSky';
 import SceneInstrument from './SceneInstrument';
 import { SceneRainSplashes } from './SceneWeather';
 import './RomanScene.css';
@@ -135,17 +135,16 @@ const sceneLight = (p: Props): SceneLight => {
 const ridgeTone = (depth: number) =>
   `color-mix(in oklab, var(--rh-haze) ${Math.round((1 - depth) * 84)}%, var(--rh-land-near))`;
 
-const horizonVars = (p: HorizonPalette, haze: string) =>
-  ({
-    '--rh-haze': haze,
-    '--rh-land-near': p.landNear,
-    '--rh-land-deep': p.landDeep,
-    '--rh-orb': p.orbGlow,
-    '--rh-water-top': p.waterTop,
-    '--rh-water-mid': p.waterMid,
-    '--rh-water-deep': p.waterDeep,
-    '--rh-sky-horizon': p.skyHorizon,
-  }) as React.CSSProperties;
+const horizonVars = (p: HorizonPalette, haze: string): Record<string, string> => ({
+  '--rh-haze': haze,
+  '--rh-land-near': p.landNear,
+  '--rh-land-deep': p.landDeep,
+  '--rh-orb': p.orbGlow,
+  '--rh-water-top': p.waterTop,
+  '--rh-water-mid': p.waterMid,
+  '--rh-water-deep': p.waterDeep,
+  '--rh-sky-horizon': p.skyHorizon,
+});
 
 const HorizonDefs: React.FC<{ uid: string; glow: number; waterline: number | null }> = ({
   uid,
@@ -295,90 +294,85 @@ const RomanScene: React.FC<Props> = props => {
   const light = aurora ? baseLight : { ...baseLight, haze: horizon.haze };
   const { snow, fogStyle, veil, birds, splashes } = sceneFlags(isDay, aurora, weatherCond);
   const vars = horizonVars(horizon, light.haze);
-  // The sun or moon on its path (same half circle as SceneSky).
-  const angle = Math.PI - progress * Math.PI;
-  const body = { x: 150 + 120 * Math.cos(angle), y: 180 - 120 * Math.sin(angle) };
+  const body = onPath(angleAt(progress));
   const glow = aurora ? 0 : horizon.glow;
 
   return (
-    <SceneRoot light={light} weatherCond={weatherCond}>
-      {/* The --rh-* variables wrap everything: the gradients in <defs> resolve them here. */}
-      <g style={vars}>
-        <SceneDefs uid={uid} />
-        <HorizonDefs uid={uid} glow={glow} waterline={hz.waterline} />
+    <SceneRoot light={light} weatherCond={weatherCond} vars={vars}>
+      <SceneDefs uid={uid} />
+      <HorizonDefs uid={uid} glow={glow} waterline={hz.waterline} />
 
-        {glow > 0 && (
-          <circle
-            cx={body.x}
-            cy={body.y}
-            r="95"
-            fill={`url(#${uid}-rh-glow)`}
-            className="rh-glow"
+      {glow > 0 && (
+        <circle
+          cx={body.x}
+          cy={body.y}
+          r="95"
+          fill={`url(#${uid}-rh-glow)`}
+          className="rh-glow"
+        />
+      )}
+
+      <SceneSky
+        uid={uid}
+        isDay={isDay}
+        progress={progress}
+        moonPhase={moonPhase}
+        moonTilt={moonTilt}
+        starOpacity={starOpacity}
+        golden={light.golden}
+        veil={veil}
+      />
+
+      {children}
+
+      {birds && <Birds />}
+
+      <g style={fogStyle} className="rh">
+        {hz.ridges.map((r, i) => (
+          <React.Fragment key={r.depth}>
+            <path d={r.d} fill={`url(#${uid}-rh-ridge${i})`} />
+            {i === hz.treeRidge && hz.trees && <path d={hz.trees} className="rh-trees" />}
+          </React.Fragment>
+        ))}
+        {hz.waterline !== null && (
+          <HorizonLake
+            uid={uid}
+            waterline={hz.waterline}
+            ridges={hz.ridges.slice(-3).map(r => r.d)}
+            frozen={snow}
+            glitterX={glow > 0 && body.y < hz.waterline ? body.x : null}
           />
         )}
+      </g>
 
-        <SceneSky
-          uid={uid}
-          isDay={isDay}
-          progress={progress}
-          moonPhase={moonPhase}
-          moonTilt={moonTilt}
-          starOpacity={starOpacity}
-          golden={light.golden}
-          veil={veil}
-        />
+      <g style={fogStyle}>
+        <path d={land.aqueduct} className="sk-aqueduct" />
+        <path d={land.aqueductDetail} className="sk-detail" />
+        {land.monuments.map(m => (
+          <MonumentShape key={m.id} m={m} lit={light.lit} uid={uid} />
+        ))}
+      </g>
 
-        {children}
-
-        {birds && <Birds />}
-
-        <g style={fogStyle} className="rh">
-          {hz.ridges.map((r, i) => (
-            <React.Fragment key={r.depth}>
-              <path d={r.d} fill={`url(#${uid}-rh-ridge${i})`} />
-              {i === hz.treeRidge && hz.trees && <path d={hz.trees} className="rh-trees" />}
-            </React.Fragment>
-          ))}
-          {hz.waterline !== null && (
-            <HorizonLake
-              uid={uid}
-              waterline={hz.waterline}
-              ridges={hz.ridges.slice(-3).map(r => r.d)}
-              frozen={snow}
-              glitterX={glow > 0 && body.y < hz.waterline ? body.x : null}
-            />
-          )}
-        </g>
-
-        <g style={fogStyle}>
-          <path d={land.aqueduct} className="sk-aqueduct" />
-          <path d={land.aqueductDetail} className="sk-detail" />
-          {land.monuments.map(m => (
-            <MonumentShape key={m.id} m={m} lit={light.lit} uid={uid} />
-          ))}
-        </g>
-
-        <g style={fogStyle}>
-          {/* Down to 206: on some phone sizes the hero shows slightly below y 200. */}
-          <path d={`${GROUND_TOP} V 206 H ${SCENE_X0} Z`} fill={`url(#${uid}-ground)`} />
-          {aurora && (
-            <ellipse cx="150" cy="182" rx="190" ry="9" fill={`url(#${uid}-aurora-glow)`} />
-          )}
-          <path d={GROUND_TOP} className="sk-ground-rim" />
-          <path d={land.tufts} className="sk-tufts" />
-          {snow && (
-            <path
-              d={`M ${SCENE_X0} 180 L 0 180 Q 50 173 100 180 T 200 178 T 300 180 L ${SCENE_X1} 180 V 175 L 300 175 Q 250 172 200 175 T 100 177 T 0 175 L ${SCENE_X0} 175 Z`}
-              fill="#f0f4f8"
-              opacity="0.9"
-            />
-          )}
-          {splashes && <SceneRainSplashes />}
-          <SceneInstrument uid={uid} isDay={isDay} progress={progress} />
-          {land.foreground.map(m => (
-            <path key={m.id} d={m.body} className="sk-foreground" />
-          ))}
-        </g>
+      <g style={fogStyle}>
+        {/* Down to 206: on some phone sizes the hero shows slightly below y 200. */}
+        <path d={`${GROUND_TOP} V 206 H ${SCENE_X0} Z`} fill={`url(#${uid}-ground)`} />
+        {aurora && (
+          <ellipse cx="150" cy="182" rx="190" ry="9" fill={`url(#${uid}-aurora-glow)`} />
+        )}
+        <path d={GROUND_TOP} className="sk-ground-rim" />
+        <path d={land.tufts} className="sk-tufts" />
+        {snow && (
+          <path
+            d={`M ${SCENE_X0} 180 L 0 180 Q 50 173 100 180 T 200 178 T 300 180 L ${SCENE_X1} 180 V 175 L 300 175 Q 250 172 200 175 T 100 177 T 0 175 L ${SCENE_X0} 175 Z`}
+            fill="#f0f4f8"
+            opacity="0.9"
+          />
+        )}
+        {splashes && <SceneRainSplashes />}
+        <SceneInstrument uid={uid} isDay={isDay} progress={progress} />
+        {land.foreground.map(m => (
+          <path key={m.id} d={m.body} className="sk-foreground" />
+        ))}
       </g>
     </SceneRoot>
   );

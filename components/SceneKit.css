@@ -19,14 +19,6 @@
 }
 
 /* ── Depth: the farther a layer, the more it takes the colour of the air ── */
-.sk-ridge-far {
-  fill: color-mix(in srgb, var(--ink) 24%, var(--haze));
-}
-
-.sk-ridge-near {
-  fill: color-mix(in srgb, var(--ink) 42%, var(--haze));
-}
-
 .sk-aqueduct {
   fill: color-mix(in srgb, var(--ink) 58%, var(--haze));
   stroke: var(--rim);

@@ -73,8 +73,28 @@ const ridgeHeights = (
   return ys;
 };
 
-const ridgePath = (ys: number[], floor: number) =>
-  `M${SCENE_X0} ${fmt(floor)}${ys.map((y, k) => `L${SCENE_X0 + k * STEP} ${fmt(y)}`).join('')}L${SCENE_X1} ${fmt(floor)}Z`;
+const xAt = (k: number) => SCENE_X0 + k * STEP;
+const midY = (ys: number[], k: number) => (ys[k] + ys[k + 1]) / 2;
+
+/**
+ * Smooth crest: quadratics through the midpoints between samples, each sample
+ * the control point, so the outline reads as a mountain rather than a polyline.
+ */
+const ridgePath = (ys: number[], floor: number) => {
+  let d = `M${SCENE_X0} ${fmt(floor)}L${SCENE_X0} ${fmt(ys[0])}L${fmt(xAt(0.5))} ${fmt(midY(ys, 0))}`;
+  for (let k = 1; k < ys.length - 1; k++)
+    d += `Q${fmt(xAt(k))} ${fmt(ys[k])} ${fmt(xAt(k + 0.5))} ${fmt(midY(ys, k))}`;
+  return `${d}L${SCENE_X1} ${fmt(ys[ys.length - 1])}L${SCENE_X1} ${fmt(floor)}Z`;
+};
+
+/** Height of the smooth crest at x (the same quadratics as `ridgePath`). */
+export const crestAt = (ys: number[], x: number) => {
+  const k = Math.min(ys.length - 2, Math.max(1, Math.round((x - SCENE_X0) / STEP)));
+  const u = Math.max(0, Math.min(1, (x - xAt(k - 0.5)) / STEP));
+  const a = midY(ys, k - 1);
+  const b = midY(ys, k);
+  return (1 - u) ** 2 * a + 2 * u * (1 - u) * ys[k] + u ** 2 * b;
+};
 
 /** Cypress: a narrow flame standing on (x, y). Returns the path and its width. */
 const cypress = (x: number, y: number, h: number): [string, number] => {
@@ -98,11 +118,7 @@ const stonePine = (x: number, y: number, h: number): [string, number] => {
 
 /** Cypresses and stone pines along a ridge, in stands that rise and thin out (the pen's slow wave). */
 const treeline = (ys: number[], rand: () => number, between: Between): string | null => {
-  const ridgeAt = (x: number) => {
-    const k = Math.min(ys.length - 2, Math.max(0, Math.floor((x - SCENE_X0) / STEP)));
-    const u = (x - SCENE_X0 - k * STEP) / STEP;
-    return ys[k] + (ys[k + 1] - ys[k]) * u;
-  };
+  const ridgeAt = (x: number) => crestAt(ys, x);
   const height = between(3.5, 8) * 0.7;
   const f1 = between(6, 18);
   const p1 = between(0, TAU);
