@@ -2,14 +2,15 @@
  * Derived from "Imaginary Horizons" © 2026 Cliff Pyles, MIT License
  * https://codepen.io/editor/cliffpyles/pen/01a20a70-36e1-70b0-803b-60f54959ea82
  */
+import { RidgeBox, crestAt, layeredRidge, ridgeOutline } from './layeredRidges';
 import { SCENE_X0, SCENE_X1, fmt, seededRandom } from './sceneKit';
 
 /**
  * Hazy mountain backdrop of Rome's panoramic hero: six ridges fading into the
  * air, sometimes a lake below them, sometimes a line of cypresses and stone
- * pines. Same terrain formula as the pen (a peak wave, two rolling waves and
- * grit), sampled in TS because the pen's CSS `random()` / `@function` don't
- * run in Android WebView or Safari. Coordinates are the 300×200 viewBox.
+ * pines. The ridges are the pen's layered terrain (utils/layeredRidges.ts,
+ * shared with the Qinling of the Zhongguo hero). Coordinates are the 300×200
+ * viewBox.
  */
 
 export interface HorizonRidge {
@@ -35,66 +36,19 @@ export const HORIZON_FLOOR = 184;
 const PEAK_LIMIT = 86;
 /** The pen's "land box": 0% maps here, 100% to the floor or the waterline. */
 const LAND_TOP = 70;
-/** Sample spacing of the ridge lines. */
-const STEP = 4;
-
 const TAU = Math.PI * 2;
 
 type Between = (a: number, b: number) => number;
 
-/** Heights along one ridge: the pen's peak wave, two rolling waves and grit. */
-const ridgeHeights = (
-  depth: number,
-  rough: number,
-  floor: number,
-  rand: () => number,
-  between: Between,
-): number[] => {
-  const span = (floor - LAND_TOP) / 100;
-  const base = 52 + depth * 36 + between(-3, 3);
-  const amp = (18 - depth * 13) * rough;
-  const grit = 0.9 - depth * 0.6;
-  const sharp = between(0.2, 1) * (1 - depth * 0.7);
-  const [f1, f2, f3] = [between(3, 8), between(9, 16), between(20, 36)];
-  const [p1, p2, p3] = [between(0, TAU), between(0, TAU), between(0, TAU)];
-  const ys: number[] = [];
-  for (let x = SCENE_X0; x <= SCENE_X1; x += STEP) {
-    const t = (x - SCENE_X0) / (SCENE_X1 - SCENE_X0);
-    const wave =
-      sharp * (1 - Math.abs(Math.sin(t * f1 + p1))) +
-      (1 - sharp) * (0.5 + 0.5 * Math.sin(t * f1 + p1)) +
-      0.45 * Math.sin(t * f2 + p2) +
-      0.18 * Math.sin(t * f3 + p3);
-    // Calmer above the instrument (x 104–196): a gentle dip in amplitude.
-    const calm = 1 - 0.4 * Math.exp(-(((x - 150) / 45) ** 2));
-    const pct = base - amp * calm * wave + (rand() * 2 - 1) * grit;
-    ys.push(Math.min(floor, Math.max(PEAK_LIMIT, LAND_TOP + pct * span)));
-  }
-  return ys;
-};
-
-const xAt = (k: number) => SCENE_X0 + k * STEP;
-const midY = (ys: number[], k: number) => (ys[k] + ys[k + 1]) / 2;
-
-/**
- * Smooth crest: quadratics through the midpoints between samples, each sample
- * the control point, so the outline reads as a mountain rather than a polyline.
- */
-const ridgePath = (ys: number[], floor: number) => {
-  let d = `M${SCENE_X0} ${fmt(floor)}L${SCENE_X0} ${fmt(ys[0])}L${fmt(xAt(0.5))} ${fmt(midY(ys, 0))}`;
-  for (let k = 1; k < ys.length - 1; k++)
-    d += `Q${fmt(xAt(k))} ${fmt(ys[k])} ${fmt(xAt(k + 0.5))} ${fmt(midY(ys, k))}`;
-  return `${d}L${SCENE_X1} ${fmt(ys[ys.length - 1])}L${SCENE_X1} ${fmt(floor)}Z`;
-};
-
-/** Height of the smooth crest at x (the same quadratics as `ridgePath`). */
-export const crestAt = (ys: number[], x: number) => {
-  const k = Math.min(ys.length - 2, Math.max(1, Math.round((x - SCENE_X0) / STEP)));
-  const u = Math.max(0, Math.min(1, (x - xAt(k - 0.5)) / STEP));
-  const a = midY(ys, k - 1);
-  const b = midY(ys, k);
-  return (1 - u) ** 2 * a + 2 * u * (1 - u) * ys[k] + u ** 2 * b;
-};
+/** The pen's land box for Rome: 0% at y 70, 100% at the floor (or the lake shore). */
+const romanBox = (floor: number): RidgeBox => ({
+  top: LAND_TOP,
+  span: (floor - LAND_TOP) / 100,
+  peakLimit: PEAK_LIMIT,
+  floor,
+  // Calmer above the instrument (x 104–196): a gentle dip in amplitude.
+  calm: x => 1 - 0.4 * Math.exp(-(((x - 150) / 45) ** 2)),
+});
 
 /** Cypress: a narrow flame standing on (x, y). Returns the path and its width. */
 const cypress = (x: number, y: number, h: number): [string, number] => {
@@ -148,12 +102,14 @@ export const generateRomanHorizon = (seed: number): RomanHorizon => {
   const waterline = lake ? Math.round(between(146, 152) * 10) / 10 : null;
   const floor = waterline ?? HORIZON_FLOOR;
 
-  const heights = Array.from({ length: RIDGE_COUNT }, (_, i) =>
-    ridgeHeights(i / (RIDGE_COUNT - 1), rough, floor, rand, between),
+  const box = romanBox(floor);
+  const heights = Array.from(
+    { length: RIDGE_COUNT },
+    (_, i) => layeredRidge(i / (RIDGE_COUNT - 1), rough, box, rand).ys,
   );
   const ridges: HorizonRidge[] = heights.map((ys, i) => ({
     depth: i / (RIDGE_COUNT - 1),
-    d: ridgePath(ys, floor),
+    d: ridgeOutline(ys, floor),
   }));
 
   // Trees on the middle distance, where they show above the aqueduct deck.

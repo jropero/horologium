@@ -3,6 +3,9 @@ import { WeatherCondition } from '../types';
 import { lerpColor } from '../utils/color';
 import {
   GROUND_TOP,
+  InkRidge,
+  MAIN_RANGE,
+  MID_RANGE,
   POOL,
   POOL_SHORE_Y,
   SCENE_X0,
@@ -32,8 +35,9 @@ import './ChineseScene.css';
  * `ChineseInstrument.tsx`.
  *
  * Layers, back to front: stars (with the Northern Dipper, 北斗) → sun / moon at
- * their real positions → weather (`children`) → wild geese → Qinling far,
- * mist, middle range, mist, loess terraces → city plain → south wall with the
+ * their real positions → weather (`children`) → wild geese → the Qinling in
+ * six ink ranges (two pale far ones, the main range, mist, the middle range,
+ * mist, a near range, loess terraces) → city plain → south wall with the
  * Mingde gate → city mist → far shore of the Qujiang, back wards → Ci'en
  * temple and the Big Wild Goose Pagoda → front wards → the pool with its
  * reflections → the plateau → instrument → willows, rocks, pine.
@@ -390,6 +394,52 @@ const WillowShape: React.FC<{
   </g>
 );
 
+/** Ink at a range's crest, as % of --wash in --paper: far ranges pale, near ones darker. */
+const rangeInk = (depth: number) => Math.round(20 + 42 * depth);
+const inkMix = (pct: number, onto = 'var(--paper)') =>
+  `color-mix(in srgb, var(--wash) ${Math.round(pct)}%, ${onto})`;
+
+/**
+ * Wash of one range: ink at the crest, thinning by half towards its foot and
+ * gone into the paper a little below its base. In snow the summits are left
+ * as bare paper.
+ */
+const RangeGradient: React.FC<{ id: string; r: InkRidge; snow: boolean }> = ({
+  id,
+  r,
+  snow,
+}) => {
+  const ink = rangeInk(r.depth);
+  return (
+    <linearGradient
+      id={id}
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      y1={r.top}
+      x2="0"
+      y2={r.base + 16 - 8 * r.depth}
+    >
+      <stop
+        offset="0%"
+        style={{ stopColor: snow ? inkMix(ink * 0.18, '#fff') : inkMix(ink) }}
+      />
+      <stop offset="55%" style={{ stopColor: inkMix(ink * 0.45) }} />
+      <stop offset="100%" className="cs-paper-stop" />
+    </linearGradient>
+  );
+};
+
+/** A band of mist drifting across the foot of a range. */
+const MistBand: React.FC<{ uid: string; y: number; h: number }> = ({ uid, y, h }) => (
+  <rect
+    x={SCENE_X0 - 6}
+    y={y}
+    width={SCENE_X1 - SCENE_X0 + 12}
+    height={h}
+    fill={`url(#${uid}-mist)`}
+  />
+);
+
 /** Today's pentad detail, split by layer; null where it doesn't suit the hour or the weather. */
 const useSeasonDetail = (
   termId: number,
@@ -458,26 +508,8 @@ const ChineseScene: React.FC<Props> = props => {
       <g className={frozen ? 'cs-scene cs-scene--frozen' : 'cs-scene'} style={vars}>
         <SceneDefs uid={uid} />
         <defs>
-          {(
-            [
-              ['far', 84, 158],
-              ['mid', 128, 164],
-              ['near', 146, 166],
-            ] as const
-          ).map(([k, y1, y2]) => (
-            <linearGradient
-              key={k}
-              id={`${uid}-${k}`}
-              gradientUnits="userSpaceOnUse"
-              x1="0"
-              y1={y1}
-              x2="0"
-              y2={y2}
-            >
-              <stop offset="0%" className={`cs-${k}-stop cs-${k}-stop--top`} />
-              <stop offset="55%" className={`cs-${k}-stop cs-${k}-stop--mid`} />
-              <stop offset="100%" className="cs-paper-stop" />
-            </linearGradient>
+          {land.ridges.map((r, i) => (
+            <RangeGradient key={r.depth} id={`${uid}-range${i}`} r={r} snow={snow} />
           ))}
           <linearGradient id={`${uid}-mist`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" className="cs-paper-stop" stopOpacity="0" />
@@ -548,27 +580,26 @@ const ChineseScene: React.FC<Props> = props => {
           </g>
         )}
 
-        {/* Qinling: far range, mist, middle range, mist, loess terraces. */}
+        {/* Qinling: two pale far ranges, the main range, mist, the middle range,
+            mist, a near range, the loess terraces. */}
         <g style={fogStyle}>
-          <path d={land.ridgeFar} fill={`url(#${uid}-far)`} />
-          <path d={land.cunFar} className="cs-cun cs-cun--far" />
-          <rect
-            x={SCENE_X0 - 6}
-            y="128"
-            width={SCENE_X1 - SCENE_X0 + 12}
-            height="26"
-            fill={`url(#${uid}-mist)`}
-          />
-          <path d={land.ridgeMid} fill={`url(#${uid}-mid)`} />
-          <path d={land.cunMid} className="cs-cun" />
-          <rect
-            x={SCENE_X0 - 6}
-            y="142"
-            width={SCENE_X1 - SCENE_X0 + 12}
-            height="20"
-            fill={`url(#${uid}-mist)`}
-          />
-          <path d={land.ridgeNear} fill={`url(#${uid}-near)`} />
+          {land.ridges.map((r, i) => (
+            <React.Fragment key={r.depth}>
+              <path d={r.d} fill={`url(#${uid}-range${i})`} />
+              {i === MAIN_RANGE && (
+                <>
+                  <path d={land.cunFar} className="cs-cun cs-cun--far" />
+                  <MistBand uid={uid} y={r.base - 12} h={26} />
+                </>
+              )}
+              {i === MID_RANGE && (
+                <>
+                  <path d={land.cunMid} className="cs-cun" />
+                  <MistBand uid={uid} y={r.base - 6} h={20} />
+                </>
+              )}
+            </React.Fragment>
+          ))}
           <path d={land.moss} className="cs-moss" />
         </g>
 
@@ -600,7 +631,7 @@ const ChineseScene: React.FC<Props> = props => {
           <path d={POOL} fill={`url(#${uid}-pool)`} />
           <g clipPath={`url(#${uid}-poolclip)`}>
             <path
-              d={land.ridgeMid}
+              d={land.ridges[MID_RANGE].d}
               transform={`matrix(1 0 0 -1 0 ${POOL_SHORE_Y * 2 - 18})`}
               className="cs-reflection"
             />

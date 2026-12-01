@@ -9,8 +9,9 @@
  * the right, and the sun crosses the frame from left to right like the light of
  * the instrument's shadow.
  *
- * Back to front: the Qinling range (秦嶺, Zhongnan shan) in three ink layers
- * dissolving into mist → the rammed-earth south wall with the Mingde gate
+ * Back to front: the Qinling range (秦嶺, Zhongnan shan) in six ink layers
+ * dissolving into mist (the layered ridges of utils/layeredRidges.ts, after
+ * Cliff Pyles' "Imaginary Horizons", MIT) → the rammed-earth south wall with the Mingde gate
  * (明德門) → the wards (坊) and the Ci'en temple with the Big Wild Goose
  * Pagoda (大雁塔) on the right, the Qujiang pool (曲江池) with willows on the
  * left → the plateau where the instrument stands → a foreground pine.
@@ -25,6 +26,7 @@
  * right of the pagoda so both read (approximate composition).
  */
 
+import { RIDGE_STEP, RidgeBox, crestAt, layeredRidge, ridgeOutline } from './layeredRidges';
 import {
   Monument as SceneMonument,
   Rand,
@@ -80,13 +82,6 @@ const lineThrough = (sample: (x: number) => number, x0: number, x1: number, step
     d += ` Q ${fmt(x)} ${fmt(sample(x))} ${fmt((x + nx) / 2)} ${fmt((sample(x) + sample(nx)) / 2)}`;
   }
   return `${d} L ${fmt(x1)} ${fmt(sample(x1))}`;
-};
-
-/** Ridge closed down to `floor`, finer than the kit's `ridge()` so peaks stay sharp. */
-const ridgeFine = (sample: (x: number) => number, floor: number, step = 4) => {
-  const x0 = SCENE_X0 - 6;
-  const x1 = SCENE_X1 + 6;
-  return `${lineThrough(sample, x0, x1, step)} L ${x1} ${floor} L ${x0} ${floor} Z`;
 };
 
 /** Top edge of the plateau, across the whole span. */
@@ -258,15 +253,24 @@ export interface Pine {
   perch: { x: number; y: number };
 }
 
+/** One ink range of the Qinling. */
+export interface InkRidge {
+  /** 0 = farthest … 1 = nearest (the loess terraces south of the city). */
+  depth: number;
+  /** Closed outline, down to QINLING_FLOOR. */
+  d: string;
+  /** Highest crest (smallest y) and base line: the wash fades to paper between them. */
+  top: number;
+  base: number;
+}
+
 export interface ChineseLandscape {
-  /** Qinling, far / middle / near (loess terraces south of the city). */
-  ridgeFar: string;
-  ridgeMid: string;
-  ridgeNear: string;
-  /** Texture strokes (皴) on the far and middle ranges. */
+  /** The Qinling, far → near (QINLING_LAYERS ranges). */
+  ridges: InkRidge[];
+  /** Texture strokes (皴) on the main range (MAIN_RANGE) and the middle range (CUN_MID_RANGE). */
   cunFar: string;
   cunMid: string;
-  /** Moss dots (苔點) along the middle and near crests. */
+  /** Moss dots (苔點) along the middle range and the loess terraces. */
   moss: string;
   /** The rammed-earth south wall (without the gate). */
   wall: string;
@@ -290,54 +294,6 @@ export interface ChineseLandscape {
   tufts: string;
 }
 
-/** A mountain range: the highest of a few seeded peaks plus some roughness. */
-const rangeSampler = (
-  rand: Rand,
-  base: number,
-  count: number,
-  hMin: number,
-  hMax: number,
-  wMin: number,
-  wMax: number,
-  sharp: number,
-  main?: { c: number; h: number; w: number },
-) => {
-  const span = SCENE_X1 - SCENE_X0 + 40;
-  // Asymmetric peaks (steeper on one flank) so the range reads as painted, not as cones.
-  const peaks = Array.from({ length: count }, (_, i) => {
-    const w = wMin + rand() * (wMax - wMin);
-    const tilt = 0.55 + rand() * 0.9;
-    return {
-      c: SCENE_X0 - 20 + ((i + 0.1 + rand() * 0.8) / count) * span,
-      h: hMin + rand() * rand() * (hMax - hMin),
-      wl: w * tilt,
-      wr: w / tilt,
-    };
-  });
-  // The main peak (主峰) of the composition, steeper towards the centre.
-  if (main) peaks.push({ c: main.c, h: main.h, wl: main.w * 0.8, wr: main.w * 1.15 });
-  const ph = [rand() * 6.3, rand() * 6.3, rand() * 6.3];
-  return (x: number) => {
-    let top = 0;
-    let sum = 0;
-    for (const p of peaks) {
-      const u = Math.abs(x - p.c) / (x < p.c ? p.wl : p.wr);
-      const v = p.h * Math.exp(-(u ** sharp));
-      top = Math.max(top, v);
-      sum += v;
-    }
-    // A little of the sum fills the saddles between summits.
-    return (
-      base -
-      top -
-      0.12 * (sum - top) -
-      1.4 * Math.sin(x * 0.13 + ph[0]) -
-      0.8 * Math.sin(x * 0.31 + ph[1]) -
-      0.4 * Math.sin(x * 0.7 + ph[2])
-    );
-  };
-};
-
 /** Texture strokes running down from the crest. */
 const cunStrokes = (rand: Rand, sample: (x: number) => number, count: number, len: number) => {
   let d = '';
@@ -360,6 +316,88 @@ const mossDots = (rand: Rand, sample: (x: number) => number, count: number) => {
     d += `M${fmt(x)} ${fmt(sample(x) + 0.3 + rand() * 0.8)}h0.01`;
   }
   return d;
+};
+
+/** Ranges of the Qinling, far → near. */
+export const QINLING_LAYERS = 6;
+/** The ranges close here, hidden behind the city plain. */
+export const QINLING_FLOOR = 172;
+/** No summit rises above this. */
+export const QINLING_PEAK_LIMIT = 72;
+/** The range that carries the main peak (主峰) and the texture strokes of `cunFar`. */
+export const MAIN_RANGE = 2;
+/** The middle range: texture strokes (`cunMid`), moss dots and the pool's reflection. */
+export const MID_RANGE = 3;
+/**
+ * The pen's land box for the Qinling: the bases run from y 130 (farthest) to
+ * y 157 (the loess terraces behind the wall), with taller peaks than the
+ * pen's, as in a hanging scroll.
+ */
+const QINLING_BOX: RidgeBox = {
+  top: 91,
+  span: 0.75,
+  peakLimit: QINLING_PEAK_LIMIT,
+  floor: QINLING_FLOOR,
+  ampScale: 1.7,
+  // Many steep summits (群峰) on the far ranges; the terraces stay soft.
+  freqScale: 2,
+  sharpBoost: 0.6,
+  // Lower in the middle, where the sun and the moon cross at midday.
+  calm: x => 1 - 0.45 * Math.exp(-(((x - 150) / 55) ** 2)),
+};
+/**
+ * Draws the previous mountain generator took from the day's sequence. The
+ * Qinling now has a sequence of its own; skipping these keeps each day's city,
+ * willows and pine as they were.
+ */
+const OLD_MOUNTAIN_DRAWS = 684;
+
+/**
+ * The main peak (主峰) of the composition, left of the pagoda: the highest
+ * summit of the whole range (a few units above the far ranges), a little
+ * steeper towards the centre, with the range's own undulation on its flanks.
+ */
+const withMainPeak = (rand: Rand, ys: number[], base: number, farTop: number) => {
+  const c = 4 + rand() * 50;
+  const summit = Math.max(QINLING_PEAK_LIMIT, Math.min(76 + rand() * 10, farTop - 4));
+  const w = 20 + rand() * 6;
+  return ys.map((y, k) => {
+    const x = SCENE_X0 + k * RIDGE_STEP;
+    const u = Math.abs(x - c) / (x < c ? w * 0.8 : w * 1.15);
+    const g = Math.exp(-(u ** 1.15));
+    const peak = base - (base - summit) * g + 0.3 * (1 - g) * (y - base);
+    return Math.min(y, peak);
+  });
+};
+
+/**
+ * The Qinling in ink: the pen's layered ridges, the main peak on the third
+ * range, texture strokes on the main and middle ranges and moss dots on the
+ * middle range and the terraces. The two farthest ranges stay plain washes:
+ * "遠山無石，隱隱如眉" (far mountains show no rocks, faint as eyebrows;
+ * 山水論, traditionally attributed to Wang Wei).
+ */
+const qinling = (rand: Rand) => {
+  const rough = 0.7 + rand() * 0.5;
+  const layers = Array.from({ length: QINLING_LAYERS }, (_, i) =>
+    layeredRidge(i / (QINLING_LAYERS - 1), rough, QINLING_BOX, rand),
+  );
+  const main = layers[MAIN_RANGE];
+  const farTop = Math.min(...layers.slice(0, MAIN_RANGE).flatMap(l => l.ys));
+  main.ys = withMainPeak(rand, main.ys, main.base, farTop);
+  const crest = (i: number) => (x: number) => crestAt(layers[i].ys, x);
+  const ridges: InkRidge[] = layers.map((l, i) => ({
+    depth: i / (QINLING_LAYERS - 1),
+    d: ridgeOutline(l.ys, QINLING_FLOOR),
+    top: Math.min(...l.ys),
+    base: l.base,
+  }));
+  return {
+    ridges,
+    cunFar: cunStrokes(rand, crest(MAIN_RANGE), 44, 10),
+    cunMid: cunStrokes(rand, crest(MID_RANGE), 56, 7),
+    moss: mossDots(rand, crest(MID_RANGE), 40) + mossDots(rand, crest(QINLING_LAYERS - 1), 26),
+  };
 };
 
 const willow = (rand: Rand, bx: number, by: number, h: number): Willow => {
@@ -594,20 +632,8 @@ const ROCK_DETAIL =
 
 export const generateChineseLandscape = (seed: number): ChineseLandscape => {
   const rand = seededRandom(seed);
-
-  const far = rangeSampler(rand, 140, 11, 12, 46, 9, 24, 1.15, {
-    c: 4 + rand() * 50,
-    h: 54 + rand() * 10,
-    w: 20 + rand() * 6,
-  });
-  const mid = rangeSampler(rand, 151, 11, 5, 24, 7, 20, 1.2);
-  const near = rangeSampler(rand, 157, 6, 1.5, 4.5, 18, 34, 1.8);
-  const ridgeFar = ridgeFine(far, 172);
-  const ridgeMid = ridgeFine(mid, 172);
-  const ridgeNear = ridgeFine(near, 172);
-  const cunFar = cunStrokes(rand, far, 44, 10);
-  const cunMid = cunStrokes(rand, mid, 56, 7);
-  const moss = mossDots(rand, mid, 40) + mossDots(rand, near, 26);
+  const mountains = qinling(seededRandom(seed * 17 + 3));
+  for (let i = 0; i < OLD_MOUNTAIN_DRAWS; i++) rand();
 
   // Wall: a plain rammed-earth band (parapet form unknown, so none is drawn).
   const wall = `M ${SCENE_X0 - 6} ${WALL_Y} L ${SCENE_X0 - 6} ${WALL_Y - WALL_H} L ${SCENE_X1 + 6} ${WALL_Y - WALL_H} L ${SCENE_X1 + 6} ${WALL_Y} Z`;
@@ -636,12 +662,7 @@ export const generateChineseLandscape = (seed: number): ChineseLandscape => {
   const rr = rand() * 4;
 
   return {
-    ridgeFar,
-    ridgeMid,
-    ridgeNear,
-    cunFar,
-    cunMid,
-    moss,
+    ...mountains,
     wall,
     gate,
     pagoda,

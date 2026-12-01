@@ -3,8 +3,13 @@ import {
   CLEAR_X0,
   CLEAR_X1,
   GROUND_TOP,
+  MAIN_RANGE,
   PAGODA_BASE,
+  PAGODA_X,
   POOL,
+  QINLING_FLOOR,
+  QINLING_LAYERS,
+  QINLING_PEAK_LIMIT,
   SCENE_X0,
   SCENE_X1,
   WALL_Y,
@@ -25,7 +30,7 @@ describe('generateChineseLandscape', () => {
     expect(generateChineseLandscape(20261117)).toEqual(generateChineseLandscape(20261117));
     const sig = (seed: number) => {
       const l = generateChineseLandscape(seed);
-      return l.ridgeFar + l.wardsBack.map(m => m.id).join();
+      return l.ridges[0].d + l.wardsBack.map(m => m.id).join();
     };
     expect(new Set(SEEDS.map(sig)).size).toBe(SEEDS.length);
   });
@@ -58,9 +63,7 @@ describe('generateChineseLandscape', () => {
         ...l.farShore,
       ];
       const paths = [
-        l.ridgeFar,
-        l.ridgeMid,
-        l.ridgeNear,
+        ...l.ridges.map(r => r.d),
         l.cunFar,
         l.cunMid,
         l.moss,
@@ -131,6 +134,46 @@ describe('generateChineseLandscape', () => {
   });
 });
 
+describe('the Qinling', () => {
+  /** [x, y] pairs of a path. */
+  const points = (d: string) => {
+    const n = numbers(d);
+    return Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]]);
+  };
+
+  it('draws six ranges from far to near, closed behind the city plain', () => {
+    for (const seed of SEEDS) {
+      const { ridges } = generateChineseLandscape(seed);
+      expect(ridges).toHaveLength(QINLING_LAYERS);
+      ridges.forEach((r, i) => {
+        expect(r.depth).toBeCloseTo(i / (QINLING_LAYERS - 1));
+        if (i > 0) expect(r.base).toBeGreaterThan(ridges[i - 1].base);
+        const pts = points(r.d);
+        expect(pts[0][1]).toBe(QINLING_FLOOR);
+        expect(pts[pts.length - 1][1]).toBe(QINLING_FLOOR);
+        for (const [, y] of pts) {
+          expect(y).toBeGreaterThanOrEqual(QINLING_PEAK_LIMIT);
+          expect(y).toBeLessThanOrEqual(QINLING_FLOOR);
+          // The wash's gradient starts at the highest crest.
+          expect(y).toBeGreaterThanOrEqual(r.top - 0.01);
+        }
+      });
+      // The nearest range (the loess terraces) stays behind the city wall's top.
+      expect(ridges[QINLING_LAYERS - 1].base).toBeLessThan(WALL_Y);
+    }
+  });
+
+  it('crowns the composition with the main peak, left of the pagoda', () => {
+    for (const seed of SEEDS) {
+      const { ridges } = generateChineseLandscape(seed);
+      const main = ridges[MAIN_RANGE];
+      for (const r of ridges) if (r !== main) expect(main.top).toBeLessThan(r.top);
+      const summit = points(main.d).reduce((a, b) => (b[1] < a[1] ? b : a));
+      expect(summit[0]).toBeLessThan(PAGODA_X - 120);
+    }
+  });
+});
+
 describe('visible span', () => {
   // The hero shows x −27.8…327.8 (16:9 box, 3:2 viewBox): full-width layers must reach past it.
   const span = (d: string) => [Math.min(...xsOf(d)), Math.max(...xsOf(d))];
@@ -138,7 +181,7 @@ describe('visible span', () => {
   it('ridges, wall, ground and the pool edge cover the whole width', () => {
     for (const seed of SEEDS) {
       const l = generateChineseLandscape(seed);
-      for (const d of [l.ridgeFar, l.ridgeMid, l.ridgeNear, l.wall, GROUND_TOP]) {
+      for (const d of [...l.ridges.map(r => r.d), l.wall, GROUND_TOP]) {
         const [min, max] = span(d);
         expect(min).toBeLessThanOrEqual(SCENE_X0);
         expect(max).toBeGreaterThanOrEqual(SCENE_X1);

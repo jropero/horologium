@@ -80,7 +80,7 @@
 - **Datos estelares**: Catálogo de Estrellas Brillantes de Yale, vía [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3-Clause).
 - **Mapa romano**: Digital Atlas of the Roman Empire (DARE), vía [klokantech/roman-empire](https://github.com/klokantech/roman-empire).
 - **Calzadas romanas**: [Itiner-e](https://itiner-e.org/), versión estática 2024 (de Soto, Pažout, Brughmans et al., _Scientific Data_ 2025, [doi:10.5281/zenodo.17122148](https://doi.org/10.5281/zenodo.17122148)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los trazados se han simplificado con `scripts/buildRomanRoads.ts`.
-- **Paisaje panorámico de Roma**: las cordilleras brumosas, el lago y la paleta del cielo se basan en [_Imaginary Horizons_](https://codepen.io/editor/cliffpyles/pen/01a20a70-36e1-70b0-803b-60f54959ea82) de Cliff Pyles (2026), [licencia MIT](https://opensource.org/license/mit), reescrito en TypeScript y SVG (`utils/romanHorizon.ts`, `utils/romanHorizonPalette.ts`).
+- **Montañas de Roma y de Zhongguo**: las cordilleras brumosas, el lago y la paleta del cielo del paisaje panorámico de Roma, y las cordilleras Qinling de Zhongguo, se basan en [_Imaginary Horizons_](https://codepen.io/editor/cliffpyles/pen/01a20a70-36e1-70b0-803b-60f54959ea82) de Cliff Pyles (2026), [licencia MIT](https://opensource.org/license/mit), reescrito en TypeScript y SVG (`utils/layeredRidges.ts`, `utils/romanHorizon.ts`, `utils/romanHorizonPalette.ts`).
 
 ## 🚀 Instalación y Desarrollo
 

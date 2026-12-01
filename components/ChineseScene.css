@@ -109,42 +109,11 @@
 }
 
 /* ── Mountains ──────────────────────────────────────────────────────────── */
+
+/* The ranges' washes are set per range in ChineseScene (RangeGradient): ink at
+   the crest by depth, thinning into this paper at the foot. */
 .cs-paper-stop {
   stop-color: var(--paper);
-}
-
-.cs-far-stop--top {
-  stop-color: color-mix(in srgb, var(--wash) 36%, var(--paper));
-}
-
-.cs-far-stop--mid {
-  stop-color: color-mix(in srgb, var(--wash) 16%, var(--paper));
-}
-
-.cs-mid-stop--top {
-  stop-color: color-mix(in srgb, var(--wash) 64%, var(--paper));
-}
-
-.cs-mid-stop--mid {
-  stop-color: color-mix(in srgb, var(--wash) 30%, var(--paper));
-}
-
-.cs-near-stop--top {
-  stop-color: color-mix(in srgb, var(--wash) 52%, var(--paper));
-}
-
-.cs-near-stop--mid {
-  stop-color: color-mix(in srgb, var(--wash) 26%, var(--paper));
-}
-
-/* Snow: in snow scenes the peaks are left as bare paper. */
-.scene--snow .cs-far-stop--top,
-.scene--snow .cs-mid-stop--top {
-  stop-color: color-mix(in srgb, var(--wash) 6%, #fff);
-}
-
-.scene--snow .cs-near-stop--top {
-  stop-color: color-mix(in srgb, var(--wash) 14%, #fff);
 }
 
 .cs-cun {
