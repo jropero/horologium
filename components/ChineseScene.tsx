@@ -97,6 +97,21 @@ type DaySky = 'wet' | 'grey' | 'fog' | 'golden' | 'clear';
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const isGolden = (p: LightInput) => p.isDay && p.sunAltitude < 8;
+const isFair = (c: WeatherCondition) => c === 'clear' || c === 'partly-cloudy';
+
+/**
+ * Sun altitudes (°) where the light changes. Fair weather: clear from 12° up,
+ * golden at 2°. Every weather: below 2° the day light turns into the
+ * afterglow, reached at −1° (just after sunset), then the night palette takes
+ * over (indigo by −6°). In between the light blends, so it never jumps.
+ */
+const CLEAR_FROM = 12;
+const GOLDEN_AT = 2;
+const AFTERGLOW_AT = -1;
+/** Overcast skies have no afterglow: they darken slowly into the night by −6°. */
+const OVERCAST_DARK_AT = -6;
+/** 0 at `lo`, 1 at `hi`, clamped. */
+const bandT = (v: number, lo: number, hi: number) => clamp01((v - lo) / (hi - lo));
 
 const daySky = (p: LightInput): DaySky => {
   if (p.weatherCond === 'rain' || p.weatherCond === 'storm') return 'wet';
@@ -199,12 +214,38 @@ const seasonal = (pal: Palette, warmth: number): Palette => ({
   water: seasonPaper(pal.water, warmth * 0.6),
 });
 
+/** Two palettes blended colour by colour (t = 0 → a, 1 → b). */
+const mixPalette = (a: Palette, b: Palette, t: number): Palette => {
+  if (t <= 0) return a;
+  if (t >= 1) return b;
+  const keys = Object.keys(a) as (keyof Palette)[];
+  return Object.fromEntries(
+    keys.map(k => [k, b[k] ? lerpColor(a[k] as string, b[k] as string, t) : a[k]]),
+  ) as unknown as Palette;
+};
+
+/** Day light for the weather; in fair weather it turns golden as the sun goes down. */
+const dayPalette = (p: LightInput): Palette =>
+  isFair(p.weatherCond)
+    ? mixPalette(DAY.golden, DAY.clear, bandT(p.sunAltitude, GOLDEN_AT, CLEAR_FROM))
+    : DAY[daySky(p)];
+
+/** 0 in the afterglow and the night, 1 in the day light. */
+const dayShare = (sunAltitude: number) => bandT(sunAltitude, AFTERGLOW_AT, GOLDEN_AT);
+
+/** The light at the sun's altitude, continuous through sunset and sunrise. */
+const lightAt = (p: LightInput): Palette => {
+  const t = dayShare(p.sunAltitude);
+  if (t <= 0) return nightPalette(p.sunAltitude);
+  return mixPalette(nightPalette(AFTERGLOW_AT), dayPalette(p), t);
+};
+
+/** Lamps still follow sunrise and sunset (`isDay`); only the colours blend. */
 export const chineseLight = (p: LightInput): ChineseLight => {
   if (p.aurora) return { ...AURORA, golden: false, lit: true };
-  const w = p.warmth ?? 0;
-  if (!p.isDay)
-    return { ...seasonal(nightPalette(p.sunAltitude), w * 0.25), golden: false, lit: true };
-  return { ...seasonal(DAY[daySky(p)], w), golden: isGolden(p), lit: false };
+  // The season tints the paper a quarter as much at night.
+  const w = (p.warmth ?? 0) * (0.25 + 0.75 * dayShare(p.sunAltitude));
+  return { ...seasonal(lightAt(p), w), golden: isGolden(p), lit: !p.isDay };
 };
 
 const DAY_STOPS: Record<DaySky, [string, number][]> = {
@@ -236,33 +277,89 @@ const DAY_STOPS: Record<DaySky, [string, number][]> = {
   ],
 };
 
-const gradient = (stops: [string, number][], warmth: number) =>
+type Stops = [string, number][];
+
+const gradient = (stops: Stops, warmth: number) =>
   `linear-gradient(to bottom, ${stops.map(([c, o]) => `${seasonPaper(c, warmth)} ${o}%`).join(', ')})`;
 
-const nightGradient = (p: LightInput) => {
-  if (p.weatherCond === 'fog') return 'linear-gradient(to bottom, #141a2c 0%, #2a3248 100%)';
-  if (p.weatherCond !== 'clear' && p.weatherCond !== 'partly-cloudy')
-    return 'linear-gradient(to bottom, #0a0e1c 0%, #141a30 60%, #1e2542 100%)';
+/** Colour of a gradient at an offset (0–100), linear between its stops. */
+const stopColorAt = (stops: Stops, at: number): string => {
+  const i = stops.findIndex(([, o]) => o >= at);
+  if (i === -1) return stops[stops.length - 1][0];
+  if (i === 0) return stops[0][0];
+  const [c0, o0] = stops[i - 1];
+  const [c1, o1] = stops[i];
+  return lerpColor(c0, c1, (at - o0) / (o1 - o0));
+};
+
+/** Two gradients blended over the union of their stops: exactly a at t = 0 and b at t = 1. */
+const mixStops = (a: Stops, b: Stops, t: number): Stops => {
+  if (t <= 0) return a;
+  if (t >= 1) return b;
+  const offsets = [...new Set([...a, ...b].map(([, o]) => o))].sort((x, y) => x - y);
+  return offsets.map(o => [lerpColor(stopColorAt(a, o), stopColorAt(b, o), t), o]);
+};
+
+/** Night sky stops and how much the season tints them (fog and overcast: not at all). */
+const nightSky = (p: LightInput): { stops: Stops; warmth: number } => {
+  if (p.weatherCond === 'fog')
+    return {
+      stops: [
+        ['#141a2c', 0],
+        ['#2a3248', 100],
+      ],
+      warmth: 0,
+    };
+  if (!isFair(p.weatherCond))
+    return {
+      stops: [
+        ['#0a0e1c', 0],
+        ['#141a30', 60],
+        ['#1e2542', 100],
+      ],
+      warmth: 0,
+    };
   const warmth = clamp01(1 + p.sunAltitude / 6);
   const dim = clamp01(1 + p.sunAltitude / 18);
   const c1 = lerpColor('#050816', '#26305e', Math.max(warmth, dim * 0.5));
   const c2 = lerpColor('#0b1230', '#4a3f7a', Math.max(warmth * 0.9, dim * 0.4));
   const c3 = lerpColor('#141c40', '#b8584a', warmth);
   const c4 = lerpColor('#1c2448', '#eea070', warmth);
-  return gradient(
-    [
+  return {
+    stops: [
       [c1, 0],
       [c2, 40],
       [c3, 74],
       [c4, 100],
     ],
-    (p.warmth ?? 0) * 0.15,
-  );
+    warmth: (p.warmth ?? 0) * 0.15,
+  };
 };
 
-/** Sky behind the scene (an HTML layer, so it can transition): paper by day, indigo by night. */
-export const chineseSkyGradient = (p: LightInput): string =>
-  p.isDay ? gradient(DAY_STOPS[daySky(p)], p.warmth ?? 0) : nightGradient(p);
+/** Day sky stops for the weather; fair weather turns golden as the sun goes down. */
+const daySkyStops = (p: LightInput): Stops =>
+  isFair(p.weatherCond)
+    ? mixStops(DAY_STOPS.golden, DAY_STOPS.clear, bandT(p.sunAltitude, GOLDEN_AT, CLEAR_FROM))
+    : DAY_STOPS[daySky(p)];
+
+/**
+ * Sky behind the scene (an HTML layer): paper by day, indigo by night,
+ * blended by the sun's altitude like the scene's light.
+ */
+export const chineseSkyGradient = (p: LightInput): string => {
+  const dusk = isFair(p.weatherCond) ? AFTERGLOW_AT : OVERCAST_DARK_AT;
+  const t = bandT(p.sunAltitude, dusk, GOLDEN_AT);
+  if (t <= 0) {
+    const night = nightSky(p);
+    return gradient(night.stops, night.warmth);
+  }
+  const night = nightSky({ ...p, sunAltitude: dusk });
+  const w = p.warmth ?? 0;
+  return gradient(
+    mixStops(night.stops, daySkyStops(p), t),
+    night.warmth + (w - night.warmth) * t,
+  );
+};
 
 const THICK: WeatherCondition[] = ['cloudy', 'rain', 'storm', 'snow', 'fog'];
 const VEIL = { filter: 'blur(2.5px)', opacity: 0.45 };
