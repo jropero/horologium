@@ -298,7 +298,7 @@
 }
 
 .day-info-fest-desc {
-  font-size: 0.75rem;
+  font-size: var(--font-body-size, 0.75rem);
   font-family: var(--font-body);
   color: color-mix(in srgb, var(--parchment) 80%, transparent);
   line-height: 1.375;
@@ -556,7 +556,7 @@
   font-style: italic;
   color: color-mix(in srgb, var(--parchment) 70%, transparent);
   margin-top: 0.25rem;
-  font-size: clamp(0.875rem, 2.5vw, 1.1rem);
+  font-size: var(--font-body-size, clamp(0.875rem, 2.5vw, 1.1rem));
   letter-spacing: 0.2em;
 }
 
@@ -735,7 +735,7 @@
 
 .eci-fest-desc-sm {
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: var(--font-body-size, 0.75rem);
   color: color-mix(in srgb, var(--parchment) 70%, transparent);
   font-style: italic;
   line-height: 1.375;
@@ -797,7 +797,7 @@
 
 .eci-deity-quote {
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--font-body-size, 0.875rem);
   color: color-mix(in srgb, var(--parchment) 85%, transparent);
   font-style: italic;
   padding-inline: 1rem;
@@ -844,7 +844,7 @@
 
 .eci-epa-deity-line {
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--font-body-size, 0.875rem);
   line-height: 1.25rem;
   color: #6ee7b7;
   font-style: italic;
@@ -852,7 +852,7 @@
 
 .eci-epa-desc {
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--font-body-size, 0.875rem);
   color: color-mix(in srgb, var(--parchment) 85%, transparent);
   font-style: italic;
   margin-top: 0.75rem;
@@ -1540,7 +1540,7 @@
 
 .eci-fest-card-desc {
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: var(--font-body-size, 0.75rem);
   color: color-mix(in srgb, var(--parchment) 75%, transparent);
   font-style: italic;
   line-height: var(--lh-prose);
@@ -1704,7 +1704,7 @@
 
 .eci-modal-preamble-text {
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: var(--font-body-size, 0.75rem);
   color: color-mix(in srgb, var(--parchment) 65%, transparent);
   font-style: italic;
   line-height: var(--lh-prose);
@@ -1896,7 +1896,7 @@
 
 .festival-entry-desc {
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--font-body-size, 0.875rem);
   color: color-mix(in srgb, var(--parchment) 75%, transparent);
   line-height: var(--lh-prose);
   font-style: italic;

@@ -231,8 +231,8 @@
 
 .ccp-month-translation {
   font-family: var(--font-body);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: var(--font-body-size, 0.75rem);
+  line-height: max(1rem, 1.2em);
   color: color-mix(in srgb, var(--parchment) 70%, transparent);
   font-style: italic;
   overflow: hidden;

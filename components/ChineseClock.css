@@ -19,7 +19,7 @@
     padding-block: 0.9rem 1.1rem;
     font-family: var(--font-body);
     font-style: italic;
-    font-size: 1rem;
+    font-size: var(--font-body-size, 1rem);
     line-height: 1.6;
     letter-spacing: 0.055em;
     text-align: center;
@@ -61,7 +61,7 @@
 
     .chinese-clock__caption-pinyin {
       font-style: italic;
-      font-size: 0.875rem;
+      font-size: var(--font-body-size, 0.875rem);
       color: color-mix(in srgb, var(--parchment) 72%, transparent);
     }
 

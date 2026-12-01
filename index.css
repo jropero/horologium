@@ -118,6 +118,17 @@
   --app-bg-size: auto;
 }
 
+/* IM Fell English has a small x-height and reads too small on phones. Rules that
+   set the body face size themselves with
+   font-size: var(--font-body-size, <their desktop size>), so defining the variable
+   only below the desktop breakpoint enlarges that face on phones alone. Cinzel
+   headings and labels, other fonts and the desktop layout are untouched. */
+@media (width < 768px) {
+  :root {
+    --font-body-size: 1.2rem;
+  }
+}
+
 /* === MAIN LANDMARK === */
 
 main {

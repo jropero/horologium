@@ -229,7 +229,7 @@
 .controls-footer-text {
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 0.875rem;
+  font-size: var(--font-body-size, 0.875rem);
   line-height: 1.25rem;
   color: var(--parchment);
 }

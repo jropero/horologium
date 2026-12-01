@@ -394,8 +394,8 @@
   color: var(--roman-red);
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: var(--font-body-size, 0.75rem);
+  line-height: max(1rem, 1.2em);
   font-weight: 700;
 }
 
@@ -654,8 +654,8 @@
   color: var(--roman-red);
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: var(--font-body-size, 0.75rem);
+  line-height: max(1rem, 1.2em);
   font-weight: 700;
   text-transform: uppercase;
 }

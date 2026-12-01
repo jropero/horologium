@@ -125,7 +125,7 @@
 
   .pi-region-desc {
     font-family: var(--font-body);
-    font-size: 1.125rem;
+    font-size: var(--font-body-size, 1.125rem);
     color: color-mix(in srgb, var(--parchment) 60%, transparent);
     font-style: italic;
     line-height: 1.375;
@@ -142,7 +142,7 @@
 
   .pi-region-fallback-desc {
     font-family: var(--font-body);
-    font-size: 1.125rem;
+    font-size: var(--font-body-size, 1.125rem);
     line-height: 1.75rem;
     color: color-mix(in srgb, var(--parchment) 40%, transparent);
     font-style: italic;
@@ -164,7 +164,7 @@
 
   .pi-distance-detail {
     font-family: var(--font-body);
-    font-size: 1.125rem;
+    font-size: var(--font-body-size, 1.125rem);
     color: color-mix(in srgb, var(--parchment) 60%, transparent);
     font-style: italic;
     line-height: 1.375;
@@ -172,7 +172,7 @@
   }
 
   .pi-distance-km {
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     line-height: 1.25rem;
     opacity: 0.6;
   }
@@ -250,7 +250,7 @@
 .pi-modal-fallback {
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 1.125rem;
+  font-size: var(--font-body-size, 1.125rem);
   line-height: 1.75rem;
   color: color-mix(in srgb, var(--parchment) 70%, transparent);
   text-align: center;

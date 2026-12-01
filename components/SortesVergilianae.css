@@ -67,7 +67,7 @@
 
   .sv-header-subtitle {
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     line-height: 1.25rem;
     color: color-mix(in srgb, var(--parchment) 40%, transparent);
     font-style: italic;
@@ -97,7 +97,7 @@
     .sv-blockquote {
       font-family: var(--font-body);
       color: var(--parchment);
-      font-size: 1.5rem;
+      font-size: var(--font-body-size, 1.5rem);
       line-height: 1.625;
       font-style: italic;
       margin-bottom: 1rem;
@@ -309,7 +309,7 @@
   .sv-omen-meaning-text {
     font-family: var(--font-body);
     font-weight: 900;
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     line-height: 1.25rem;
     color: var(--roman-red);
     text-transform: uppercase;
@@ -345,7 +345,7 @@
     .sv-blockquote {
       font-family: var(--font-body);
       color: var(--parchment);
-      font-size: 1.5rem;
+      font-size: var(--font-body-size, 1.5rem);
       line-height: 1.625;
       font-style: italic;
       margin-bottom: 1rem;
@@ -447,7 +447,7 @@
 
   .sv-prompt {
     font-family: var(--font-body);
-    font-size: 1.125rem;
+    font-size: var(--font-body-size, 1.125rem);
     line-height: 1.75rem;
     color: color-mix(in srgb, var(--parchment) 40%, transparent);
     font-style: italic;

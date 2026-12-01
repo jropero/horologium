@@ -51,7 +51,7 @@
 
 .rci-solar-value {
   font-family: var(--font-body);
-  font-size: 1.25rem;
+  font-size: var(--font-body-size, 1.25rem);
   font-weight: 700;
   color: var(--parchment);
   line-height: 1;
@@ -68,7 +68,7 @@
 }
 
 .rci-solar-unit {
-  font-size: 0.75rem;
+  font-size: var(--font-body-size, 0.75rem);
   font-weight: 400;
   color: color-mix(in srgb, var(--parchment) 60%, transparent);
   font-family: var(--font-body);
@@ -410,7 +410,7 @@
   }
 
   .rdg-info-festival-desc {
-    font-size: 0.75rem;
+    font-size: var(--font-body-size, 0.75rem);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 80%, transparent);
     margin-top: 0.25rem;
@@ -418,8 +418,8 @@
   }
 
   .rdg-info-statusfull {
-    font-size: 0.75rem;
-    line-height: 1rem;
+    font-size: var(--font-body-size, 0.75rem);
+    line-height: max(1rem, 1.2em);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 70%, transparent);
   }
@@ -438,7 +438,7 @@
   }
 
   .rdg-info-deity-desc {
-    font-size: 0.75rem;
+    font-size: var(--font-body-size, 0.75rem);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 60%, transparent);
     margin-top: 0.125rem;
@@ -446,8 +446,8 @@
   }
 
   .rdg-info-empty {
-    font-size: 0.75rem;
-    line-height: 1rem;
+    font-size: var(--font-body-size, 0.75rem);
+    line-height: max(1rem, 1.2em);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--gold-dim) 50%, transparent);
     text-align: center;
@@ -667,7 +667,7 @@
 
   .rci-god-desc {
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     color: color-mix(in srgb, var(--parchment) 80%, transparent);
     font-style: italic;
     padding-inline: 1rem;
@@ -750,8 +750,8 @@
   }
 
   .rci-fontes-preview {
-    font-size: 0.75rem;
-    line-height: 1rem;
+    font-size: var(--font-body-size, 0.75rem);
+    line-height: max(1rem, 1.2em);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 50%, transparent);
     overflow: hidden;
@@ -817,7 +817,7 @@
   }
 
   .rci-fonte-latin {
-    font-size: 0.75rem;
+    font-size: var(--font-body-size, 0.75rem);
     font-family: var(--font-body);
     font-style: italic;
     color: color-mix(in srgb, var(--parchment) 85%, transparent);
@@ -832,7 +832,7 @@
   }
 
   .rci-fonte-es {
-    font-size: 0.75rem;
+    font-size: var(--font-body-size, 0.75rem);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 55%, transparent);
     line-height: var(--lh-prose);
@@ -877,7 +877,7 @@
   }
 
   .rci-mos-text {
-    font-size: 0.75rem;
+    font-size: var(--font-body-size, 0.75rem);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 90%, transparent);
     line-height: var(--lh-prose);
@@ -932,7 +932,7 @@
   }
 
   .rci-annales-text {
-    font-size: 0.75rem;
+    font-size: var(--font-body-size, 0.75rem);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 90%, transparent);
     line-height: var(--lh-prose);
@@ -992,7 +992,7 @@
   }
 
   .rci-preces-text {
-    font-size: 12px;
+    font-size: var(--font-body-size, 12px);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 90%, transparent);
     line-height: var(--lh-prose);
@@ -1056,7 +1056,7 @@
   }
 
   .rci-monument-text {
-    font-size: 0.75rem;
+    font-size: var(--font-body-size, 0.75rem);
     font-family: var(--font-body);
     color: #a8a29e;
     line-height: var(--lh-prose);
@@ -1193,7 +1193,7 @@
 
   .rci-sac-multi-quote {
     font-style: italic;
-    font-size: 12px;
+    font-size: var(--font-body-size, 12px);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 90%, transparent);
     border-left: 2px solid color-mix(in srgb, var(--roman-red) 50%, transparent);
@@ -1382,7 +1382,7 @@
   }
 
   .rci-sac-single-text {
-    font-size: 12px;
+    font-size: var(--font-body-size, 12px);
     font-family: var(--font-body);
     color: color-mix(in srgb, var(--parchment) 90%, transparent);
     line-height: var(--lh-prose);
@@ -1445,7 +1445,7 @@
     color: var(--gold-leaf);
     font-family: var(--font-body);
     font-style: italic;
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     line-height: 1.25rem;
   }
 
@@ -1596,7 +1596,7 @@
     .rci-festival-item-desc {
       color: color-mix(in srgb, var(--parchment) 80%, transparent);
       font-family: var(--font-body);
-      font-size: 0.875rem;
+      font-size: var(--font-body-size, 0.875rem);
       line-height: var(--lh-prose);
       font-style: italic;
       border-left: 2px solid color-mix(in srgb, var(--roman-red) 20%, transparent);
@@ -1713,6 +1713,7 @@
 
   .rci-status-modal-text {
     font-family: var(--font-body);
+    font-size: var(--font-body-size, inherit);
     color: color-mix(in srgb, var(--parchment) 90%, transparent);
     font-style: italic;
     line-height: var(--lh-prose);

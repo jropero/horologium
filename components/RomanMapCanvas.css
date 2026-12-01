@@ -80,7 +80,7 @@
   .rmc-status-text {
     font-family: var(--font-body);
     font-style: italic;
-    font-size: 1.125rem;
+    font-size: var(--font-body-size, 1.125rem);
     line-height: 1.75rem;
     color: color-mix(in srgb, var(--parchment) 80%, transparent);
   }
@@ -132,14 +132,14 @@
   .rmc-city-modern {
     font-family: var(--font-body);
     font-style: italic;
-    font-size: 1rem;
+    font-size: var(--font-body-size, 1rem);
     color: color-mix(in srgb, var(--parchment) 80%, transparent);
     line-height: 1.375;
   }
 
   .rmc-city-type {
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     line-height: 1.25rem;
     color: color-mix(in srgb, var(--parchment) 60%, transparent);
     margin-top: 0.25rem;
@@ -176,7 +176,7 @@
   .rmc-creature-desc {
     font-family: var(--font-body);
     font-style: italic;
-    font-size: 1rem;
+    font-size: var(--font-body-size, 1rem);
     color: color-mix(in srgb, var(--parchment) 85%, transparent);
     line-height: 1.375;
     margin-top: 0.25rem;
@@ -184,7 +184,7 @@
 
   .rmc-creature-source {
     font-family: var(--font-body);
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     line-height: 1.25rem;
     color: color-mix(in srgb, var(--parchment) 50%, transparent);
     margin-top: 0.25rem;
@@ -201,7 +201,7 @@
   .rmc-attribution {
     font-family: var(--font-body);
     font-style: italic;
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     color: color-mix(in srgb, var(--parchment) 50%, transparent);
     line-height: 1.25;
   }
@@ -268,7 +268,7 @@
     padding-inline: 0.25rem;
     font-family: var(--font-body);
     font-style: italic;
-    font-size: 0.875rem;
+    font-size: var(--font-body-size, 0.875rem);
     color: color-mix(in srgb, var(--parchment) 60%, transparent);
     line-height: 1.25;
   }
@@ -326,7 +326,7 @@
   grid-template-columns: auto 1fr;
   gap: 0.25rem 0.5rem;
   font-family: var(--font-body);
-  font-size: 0.875rem;
+  font-size: var(--font-body-size, 0.875rem);
   line-height: 1.375;
 }
 
@@ -382,7 +382,7 @@
 .rmc-road-status-label {
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 0.875rem;
+  font-size: var(--font-body-size, 0.875rem);
   color: color-mix(in srgb, var(--parchment) 75%, transparent);
   line-height: 1.375;
 }
