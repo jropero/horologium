@@ -20,7 +20,11 @@ const LANDS = SEEDS.map(generateBabylonianLandscape);
 const numbers = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 const xsOf = (d: string) => numbers(d).filter((_, i) => i % 2 === 0);
 const ysOf = (d: string) => numbers(d).filter((_, i) => i % 2 === 1);
-const points = (d: string) => xsOf(d).map((x, i) => [x, ysOf(d)[i]] as const);
+/** [x, y] pairs; the path is parsed once (re-parsing it per point made this quadratic). */
+const points = (d: string) => {
+  const ys = ysOf(d);
+  return xsOf(d).map((x, i) => [x, ys[i]] as const);
+};
 const baseOf = (m: Monument) => Math.max(...ysOf(m.body));
 
 /** Mid and near shapes: everything in front of Etemenanki and Esagila. */
