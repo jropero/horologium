@@ -4,15 +4,17 @@
 //   - the moment is bracketed between a sunrise and the next sunset (or a sunset and
 //     the next sunrise); that interval is split into 12 equal temporary hours,
 //     numbered 1-12 from the opening event;
-//   - day hours are "Prima Hora" ... "Duodecima Hora", night hours "Prima Hora
-//     Noctis" ... "Duodecima Hora Noctis";
+//   - the name is split for clients: `name` is "Prima Hora" ... "Duodecima Hora"
+//     and `noctis` is "Noctis" for night hours, "" for day hours; reading both
+//     attributes gives the full "Quinta Hora Noctis";
 //   - when the sun does not rise or set (polar day/night) the app falls back to a
 //     24 h day or night; the same fallback is used here, so valid input always
 //     yields an hour.
 //   GET ?lat=<float>&lng=<float>[&ts=<unix seconds>]
 //     lat/lng default to the app's default location, Basilea (47.5632, 7.5744);
 //     give both or neither. ts defaults to now. No other parameters are read.
-//   Response 200: {"hour":1-12,"name":"..."}; 400/405/500: {"error":"..."}.
+//   Response 200: {"hour":1-12,"name":"...","noctis":"Noctis"|""};
+//   400/405/500: {"error":"..."}.
 // Sunrise/sunset use the NOAA solar equations at a 90.833 degree zenith, the same
 // horizon the app's astronomy-engine search uses (34' refraction + the sun's radius).
 // No timezone is needed: the bracketing events depend only on lat/lng and the UTC
@@ -32,15 +34,10 @@ const DAY_SECONDS = 86400;
 const HALF_DAY = 43200;
 const ZENITH_DEG = 90.833; // sunrise/sunset horizon: refraction + solar semidiameter
 
-const HOURS_DAY = [
+const HOUR_NAMES = [
     'Prima Hora', 'Secunda Hora', 'Tertia Hora', 'Quarta Hora', 'Quinta Hora',
     'Sexta Hora', 'Septima Hora', 'Octava Hora', 'Nona Hora', 'Decima Hora',
     'Undecima Hora', 'Duodecima Hora',
-];
-const HOURS_NIGHT = [
-    'Prima Hora Noctis', 'Secunda Hora Noctis', 'Tertia Hora Noctis', 'Quarta Hora Noctis',
-    'Quinta Hora Noctis', 'Sexta Hora Noctis', 'Septima Hora Noctis', 'Octava Hora Noctis',
-    'Nona Hora Noctis', 'Decima Hora Noctis', 'Undecima Hora Noctis', 'Duodecima Hora Noctis',
 ];
 
 function fail(int $code, string $msg): void {
@@ -163,10 +160,11 @@ try {
     $span = $next['t'] - $current['t'];
     $hour = $span > 0 ? (int) floor(($now - $current['t']) / ($span / 12.0)) + 1 : 12;
     $hour = max(1, min(12, $hour));
-    $name = ($current['type'] === 'rise' ? HOURS_DAY : HOURS_NIGHT)[$hour - 1];
+    $name = HOUR_NAMES[$hour - 1];
+    $noctis = $current['type'] === 'rise' ? '' : 'Noctis';
 } catch (Throwable $e) {
     error_log('roman-hour: ' . $e->getMessage());
     fail(500, 'calculation failed');
 }
 
-echo json_encode(['hour' => $hour, 'name' => $name], JSON_UNESCAPED_SLASHES);
+echo json_encode(['hour' => $hour, 'name' => $name, 'noctis' => $noctis], JSON_UNESCAPED_SLASHES);
