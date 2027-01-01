@@ -1144,12 +1144,19 @@ function RomanMapCanvas({
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = TRIBE_LABEL;
+        // A name that would run over one already drawn waits for a closer zoom.
+        const taken = new ScreenGrid(64);
         for (const t of tribes) {
           if (!t.name) continue;
           const x = xOf(t.lngMid);
           if (x < ox - 200 || x > ox + cw + 200) continue;
           const y = yOf(t.latMid);
           if (y < -20 || y > h + 20) continue;
+          const halfW = ctx.measureText(t.name).width / 2 + 2;
+          const halfH = tribeFontPx * 0.45;
+          const box = [x - halfW, y - halfH, x + halfW, y + halfH] as const;
+          if (taken.hitsRect(...box)) continue;
+          taken.addRect(...box);
           ctx.fillText(t.name, x, y);
         }
       }
