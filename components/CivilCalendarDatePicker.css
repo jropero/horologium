@@ -33,6 +33,17 @@
   --civ-fill-border: #60a5fa;
 }
 
+.civil-calendar-date-picker[data-civilization='tamilakam'] {
+  --civ-text: #f5b82e;
+  --civ-soft: color-mix(in srgb, #f5b82e 25%, transparent);
+  --civ-border: color-mix(in srgb, #f5b82e 60%, transparent);
+  --civ-chip-bg: color-mix(in srgb, #f5b82e 10%, transparent);
+  --civ-chip-text: #fcd34d;
+  --civ-chip-border: color-mix(in srgb, #f5b82e 30%, transparent);
+  --civ-fill-bg: #f5b82e;
+  --civ-fill-border: #f5b82e;
+}
+
 /* ── Overlay ─────────────────────────────────────────── */
 
 .civil-calendar-date-picker {

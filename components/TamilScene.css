@@ -1,0 +1,180 @@
+/* Tamil hero scene (components/TamilScene.tsx, TamilHero.tsx). Builds on SceneKit.css;
+   --granite and --field (the temple and the paddies in the current light) come from
+   SceneRoot. Prefix: ts-. */
+
+.tamil-hero {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  border: 1px solid color-mix(in srgb, var(--gold-dim) 30%, transparent);
+  border-radius: 0.75rem;
+  aspect-ratio: 16 / 9;
+}
+
+.tamil-hero__sky,
+.tamil-hero__aurora {
+  position: absolute;
+  inset: 0;
+}
+
+.tamil-hero__sky {
+  transition: background 2s ease;
+}
+
+.tamil-hero__aurora {
+  pointer-events: none;
+  transition: opacity 1.5s ease;
+}
+
+/* Positioned, so the aurora canvas inserted before it paints underneath. */
+.tamil-hero__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ts-far-trees {
+  fill: color-mix(in srgb, var(--field) 45%, var(--haze));
+}
+
+.ts-granite {
+  & .sk-body {
+    fill: color-mix(in srgb, var(--granite) 88%, var(--haze));
+    stroke: color-mix(in srgb, var(--granite) 45%, var(--ink));
+    stroke-opacity: 0.55;
+  }
+
+  & .sk-relief {
+    opacity: 0.38;
+  }
+
+  & .sk-detail {
+    stroke: color-mix(in srgb, var(--granite) 30%, var(--ink));
+    opacity: 0.6;
+  }
+
+  & .sk-opening {
+    fill: var(--ink);
+    opacity: 0.5;
+  }
+}
+
+.scene--lit .ts-granite .sk-opening {
+  fill: #f0a44a;
+  opacity: 0.75;
+}
+
+.ts-granite .ts-gold .sk-body {
+  fill: color-mix(in srgb, #f5b82e 80%, var(--haze));
+}
+
+.ts-court {
+  fill: color-mix(in srgb, var(--granite) 55%, var(--field));
+}
+
+.ts-water {
+  fill: color-mix(in srgb, var(--haze) 82%, var(--ink));
+}
+
+.ts-reflection {
+  fill: color-mix(in srgb, var(--granite) 70%, var(--ink));
+  opacity: 0.4;
+}
+
+.ts-shimmer {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 0.35;
+  stroke-linecap: round;
+  animation: tsShimmer 5s ease-in-out infinite alternate;
+}
+
+@keyframes tsShimmer {
+  from {
+    opacity: 0.25;
+  }
+
+  to {
+    opacity: 0.65;
+  }
+}
+
+.ts-field {
+  fill: color-mix(in srgb, var(--field) 48%, var(--haze));
+}
+
+.ts-rice {
+  fill: none;
+  stroke: color-mix(in srgb, var(--field) 88%, var(--ink));
+  stroke-width: 0.55;
+  stroke-linecap: round;
+}
+
+.ts-bunds {
+  fill: none;
+  stroke: color-mix(in srgb, var(--granite) 55%, var(--ink));
+  stroke-width: 0.7;
+}
+
+.ts-egrets {
+  fill: #fffdf5;
+  stroke: color-mix(in srgb, var(--ink) 50%, transparent);
+  stroke-width: 0.2;
+}
+
+.scene--snow .ts-court,
+.scene--snow .ts-field {
+  fill: #e3e8ed;
+}
+
+.ts-palm .sk-body {
+  fill: color-mix(in srgb, var(--field) 42%, var(--ink));
+  stroke-opacity: 0.25;
+}
+
+/* ── Festivals ──────────────────────────────────────────────────────────── */
+
+.ts-lamp-bowl {
+  fill: #b5562c;
+}
+
+.ts-flame {
+  fill: #ffe08a;
+}
+
+.ts-lamps > g {
+  animation: skFlicker 2.3s ease-in-out infinite;
+}
+
+.ts-pot {
+  & .sk-body {
+    fill: #a8492a;
+  }
+
+  & .sk-relief {
+    fill: #fffaf0;
+    opacity: 1;
+  }
+
+  & .sk-opening {
+    fill: #ffb347;
+    opacity: 1;
+  }
+}
+
+.ts-cane {
+  fill: none;
+  stroke: #7d9a3c;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-shimmer,
+  .ts-lamps > g {
+    animation: none;
+  }
+}

@@ -429,6 +429,25 @@ const BabiloniaIcon: React.FC<{ active: boolean }> = ({ active }) => (
   </svg>
 );
 
+// South Indian temple tower (gopuram): stepped tiers, barrel roof and gateway
+const TamilakamIcon: React.FC<{ active: boolean }> = ({ active }) => (
+  <svg
+    viewBox="0 0 28 28"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    className="nav-icon"
+    stroke="currentColor"
+    strokeWidth={active ? 1.6 : 1.2}
+    strokeLinejoin="round"
+    strokeLinecap="round"
+  >
+    <path d="M10 7C10 4.5 18 4.5 18 7Z" />
+    <path d="M12 5V3M14 4.8V2.5M16 5V3" />
+    <path d="M10 7H18L19 11H9ZM9 11H19L20.2 15.5H7.8ZM7.8 15.5H20.2L21.5 20H6.5Z" />
+    <path d="M5 20H23V25H16.5V22H11.5V25H5Z" />
+  </svg>
+);
+
 const civs: {
   id: Civilization;
   Icon: React.FC<{ active: boolean }>;
@@ -439,6 +458,7 @@ const civs: {
   { id: 'aegyptus', Icon: AegyptusIcon, label: 'Kemet' },
   { id: 'babylonia', Icon: BabiloniaIcon, label: 'Bābilim' },
   { id: 'zhongguo', Icon: ZhongguoIcon, label: '中国' },
+  { id: 'tamilakam', Icon: TamilakamIcon, label: 'தமிழ்' },
 ];
 
 const BottomNav: React.FC = () => {

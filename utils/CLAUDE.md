@@ -29,6 +29,7 @@ Heavy static datasets live in this directory:
 - **Aegyptus**: `egyptianCalendarData.ts`, `egyptianCalendarUtils.ts`, `egyptianDeities.ts`, `egyptianFestivalsData.ts`, `egyptianHemerologyData.ts`, `egyptianWisdomData.ts`, `egyptianAstronomy.ts`, `egyptianRegions.ts`, `egyptianSkyMap.ts`, `brightStarCatalog.ts` (2851 stars ≤ mag 5.5, lazy-loaded)
 - **Babylonia**: `babylonianCalendarUtils.ts`, `babylonianLoreData.ts`, `babylonianSkylineGenerator.ts`, `babylonianWisdomData.ts`
 - **Zhongguo**: `chineseCalendarData.ts`, `chineseCalendarUtils.ts`, `chineseLunisolarUtils.ts`, `chineseTimeUtils.ts`
+- **Tamilakam**: `tamilCalendarData.ts`, `tamilCultureData.ts`, `tirukkuralData.ts`
 - **Shared**: `sententiaeData.ts`, `apophthegmataData.ts`, `sortesVergilianae.ts`, `locations.ts`
 - The Roman map (`components/RomanMapCanvas.tsx` + `romanProvinces.ts`) draws klokantech/roman-empire layers from `public/assets/roman-map/`. `loadRomanMapData()` reads from `${import.meta.env.BASE_URL}assets/roman-map/` — `/r/` on the web, `./` in the Android APK — so the map is fully offline.
 
@@ -197,3 +198,17 @@ Research files in `docs/research/`: `babylon-festivals-review-2026-10-25.md`; `e
 - **Solar Terms** (二十四节气): 24 points of the ecliptic at 15° intervals, each ~15 days. Each is further divided into 3 pentads (候) of 5 days. Computed in `chineseCalendarUtils.ts`.
 - **Lunisolar calendar**: month boundaries follow actual lunar conjunctions. `chineseLunisolarUtils.ts` computes the current month, day, and whether the year is intercalary.
 - **Sexagenary cycle** (干支): 60-year cycle combining 10 Heavenly Stems (天干) and 12 Earthly Branches. Year, month, day, and hour each have their own pillar — together forming the Four Pillars of Destiny (八字, bāzì).
+
+---
+
+## Tamil calendar
+
+A living calendar, not a reconstruction: results must agree with published almanacs. Sources, checks and open points: `docs/research/tamil-calendar-sources.md`.
+
+- **Months** (`tamilCalendarUtils.ts`): a month starts when the Sun enters a sidereal sign; before sunset → that day, otherwise the next. Month starts use the sunset of **Chennai**, hours use the user's location. `getMonthStart(year, month, place)` takes another place only to show that a festival's date may differ abroad.
+- **Ayanamsa**: `getLahiriAyanamsa` is fitted to the sankranti moments of Drik Panchang (no nutation). Don't replace the constant with the textbook value: it moves every month start by about 8 minutes.
+- **Day**: sunrise → sunrise. Dates are handled as day numbers (days since 1970-01-01), so the device timezone never matters.
+- **Years**: a Tamil year is identified by the Gregorian year of its April start. Name = `TAMIL_YEAR_NAMES[(year − 1987) mod 60]`. The Thiruvalluvar year (CE + 31) changes on Thai 1, not in April.
+- **Day parts** are thirds of the real daylight and night, and Rahu kalam / Yamagandam / Kuligai are eighths of the real daylight; printed clock tables assume 6:00–18:00.
+- **Festivals** (`tamilFestivals.ts`, data and rules in `tamilCultureData.ts`): each has a `rule` — solar date, star of the month, tithi of a lunar month (`lunation`), or tithi within a solar month — and the hour of day that decides. Rules were deduced from published dates; don't change one without running `tests/tamilFestivals.test.ts`. Dates are computed for Chennai; the tests use New Delhi, like the lists they check against. Every entry needs a `source`.
+- **Tirukkural** (`tirukkuralData.ts`): public-domain text inserted by script and checked against Project Madurai. Don't retype the Tamil. The Spanish is our own.

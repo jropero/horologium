@@ -6,10 +6,11 @@ import {
   getBabylonianCalendarYear,
   getBabylonianYearAnchor,
 } from '../utils/babylonianCalendarUtils';
+import { getTamilCalendarYear, getTamilYearAnchor } from '../utils/tamilCalendarUtils';
 import type { CivilCalendarYear } from '../types/civilCalendar';
 import './CivilCalendarDatePicker.css';
 
-export type CivilPickerCivilization = 'hellas' | 'aegyptus' | 'babylonia';
+export type CivilPickerCivilization = 'hellas' | 'aegyptus' | 'babylonia' | 'tamilakam';
 
 interface CivilCalendarDatePickerProps {
   civilization: CivilPickerCivilization;
@@ -32,11 +33,13 @@ const TITLES: Record<CivilPickerCivilization, string> = {
   hellas: 'Ἡμερολόγιον Ἀττικόν',
   aegyptus: 'Calendario Alejandrino',
   babylonia: 'Warḫum Bābilim',
+  tamilakam: 'தமிழ் நாட்காட்டி',
 };
 
 // Spanish gloss under the title, where the title is not already Spanish.
 const TITLE_GLOSSES: Partial<Record<CivilPickerCivilization, string>> = {
   babylonia: 'Calendario babilonio',
+  tamilakam: 'Calendario tamil',
 };
 
 const sameDate = (a: Date, b: Date): boolean =>
@@ -61,6 +64,8 @@ const buildYear = (
       return getEgyptianCalendarYear(anchorGregYear);
     case 'babylonia':
       return getBabylonianCalendarYear(anchorGregYear, lat, lng);
+    case 'tamilakam':
+      return getTamilCalendarYear(anchorGregYear);
   }
 };
 
@@ -78,6 +83,8 @@ const getAnchor = (
       return getEgyptianDate(date).alexandrianYear;
     case 'babylonia':
       return getBabylonianYearAnchor(date, lat, lng);
+    case 'tamilakam':
+      return getTamilYearAnchor(date);
   }
 };
 

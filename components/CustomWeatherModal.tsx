@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Thermometer, Wind, Compass, RotateCcw, Check } from 'lucide-react';
 import { useCivilization } from '../contexts/CivilizationContext';
 import GlossedTerm from './GlossedTerm';
-import { BABYLONIAN_UI_TERMS as BAB } from '../utils/civLabels';
+import { BABYLONIAN_UI_TERMS as BAB, TAMIL_UI_TERMS } from '../utils/civLabels';
 import { WeatherData } from '../types';
 import {
   CustomWeatherConfig,
@@ -170,7 +170,7 @@ const CustomWeatherModal: React.FC<CustomWeatherModalProps> = ({
                 glossClassName="custom-weather-modal__babylon-sky-gloss"
               />
             ) : (
-              <h3>Caelum</h3>
+              <h3>{civilization === 'tamilakam' ? TAMIL_UI_TERMS.sky : 'Caelum'}</h3>
             )}
             <p className="custom-weather-modal__subtitle">Cielo personalizado</p>
           </div>

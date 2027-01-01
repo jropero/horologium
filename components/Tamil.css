@@ -1,0 +1,492 @@
+/* Tamil.css — shared by TamilCalendarInfo, TamilClock, TamilHours and TamilCulture */
+
+.tamil-card {
+  --kalam-rahu: #f87171;
+  --kalam-yama: #c084fc;
+  --kalam-kuligai: #4ade80;
+
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background-color: color-mix(in srgb, var(--ink) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold-dim) 30%, transparent);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-card);
+  color: var(--parchment);
+  font-family: var(--font-body);
+  font-size: var(--font-body-size, 1.05rem);
+  line-height: 1.5;
+}
+
+.tamil-card [lang='ta'] {
+  font-family: 'Noto Serif Tamil', serif;
+  line-height: 1.6;
+}
+
+.tamil-note {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--parchment) 70%, transparent);
+}
+
+.tamil-heading {
+  margin-block: 0.25rem 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold-dim) 30%, transparent);
+  color: var(--gold-leaf);
+  font-size: 1.125rem;
+  text-align: center;
+
+  & small {
+    display: block;
+    font-size: 1rem;
+    font-style: italic;
+    color: color-mix(in srgb, var(--parchment) 75%, transparent);
+  }
+}
+
+.tamil-list + .tamil-heading {
+  margin-top: 1.5rem;
+}
+
+/* ── Term: Tamil, Latin spelling, Spanish gloss ─────── */
+
+.tamil-term {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+}
+
+.tamil-term__ta {
+  color: var(--gold-leaf);
+}
+
+.tamil-term__es {
+  font-size: 1rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--parchment) 75%, transparent);
+}
+
+/* ── Calendar ───────────────────────────────────────── */
+
+.tamil-calendar,
+.tamil-clock {
+  text-align: center;
+}
+
+.tamil-greeting {
+  margin-bottom: 0.5rem;
+  color: var(--gold-dim);
+}
+
+.tamil-kolam {
+  width: 100%;
+  max-width: 18rem;
+  margin: 0.25rem auto;
+  fill: none;
+  stroke: color-mix(in srgb, var(--parchment) 65%, transparent);
+  stroke-width: 0.9;
+}
+
+.tamil-kolam__dot {
+  fill: var(--roman-red);
+  stroke: none;
+}
+
+.tamil-calendar__weekday {
+  justify-content: center;
+}
+
+.tamil-calendar__date {
+  font-size: 2.5rem;
+  line-height: 1.3;
+}
+
+.tamil-calendar__month {
+  color: var(--gold-leaf);
+  font-weight: 700;
+}
+
+.tamil-calendar__day {
+  font-family: Cinzel, serif;
+  font-weight: 700;
+}
+
+.tamil-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-block: 0.75rem 1rem;
+
+  & > div {
+    min-width: 0;
+    padding: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--gold-dim) 20%, transparent);
+    border-radius: 0.5rem;
+  }
+
+  & dt {
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--gold-dim);
+  }
+
+  & dd[lang='ta'] {
+    color: var(--gold-leaf);
+    overflow-wrap: anywhere;
+  }
+}
+
+.tamil-facts__wide {
+  grid-column: 1 / -1;
+}
+
+.tamil-month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  font-family: Cinzel, serif;
+  font-size: 1rem;
+}
+
+.tamil-month__weekday {
+  font-size: 1rem;
+  text-decoration: none;
+  color: var(--gold-dim);
+}
+
+.tamil-month__day {
+  padding-block: 0.25rem;
+  border-radius: 0.375rem;
+  line-height: 1.2;
+  background-color: color-mix(in srgb, var(--parchment) 5%, transparent);
+
+  & small {
+    display: block;
+    font-size: 1rem;
+    color: color-mix(in srgb, var(--parchment) 65%, transparent);
+  }
+}
+
+.tamil-month__day--today {
+  background-color: var(--gold-leaf);
+  color: var(--ink);
+  font-weight: 700;
+
+  & small {
+    color: var(--ink);
+  }
+}
+
+/* ── Clock ──────────────────────────────────────────── */
+
+.tamil-dial {
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto 0.5rem;
+  fill: none;
+}
+
+.tamil-dial__day,
+.tamil-dial__night {
+  stroke-width: 10;
+}
+
+.tamil-dial__day {
+  stroke: var(--gold-leaf);
+  opacity: 0.75;
+}
+
+.tamil-dial__night {
+  stroke: #3b3a78;
+}
+
+.tamil-dial__kalam {
+  stroke-width: 5;
+}
+
+.tamil-dial__kalam--rahu {
+  stroke: var(--kalam-rahu);
+}
+
+.tamil-dial__kalam--yama {
+  stroke: var(--kalam-yama);
+}
+
+.tamil-dial__kalam--kuligai {
+  stroke: var(--kalam-kuligai);
+}
+
+.tamil-dial__tick {
+  stroke: color-mix(in srgb, var(--parchment) 55%, transparent);
+  stroke-width: 1;
+}
+
+.tamil-dial__sun,
+.tamil-dial__moon {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.tamil-dial__sun {
+  fill: #fff3c4;
+}
+
+.tamil-dial__moon {
+  fill: #e5e7eb;
+}
+
+.tamil-dial__label,
+.tamil-dial__number {
+  text-anchor: middle;
+  fill: var(--parchment);
+}
+
+.tamil-dial__label {
+  font-size: 17px;
+}
+
+.tamil-dial__number {
+  font-family: Cinzel, serif;
+  font-size: 44px;
+  font-weight: 700;
+  fill: var(--gold-leaf);
+}
+
+.tamil-clock__part {
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.tamil-alert {
+  width: fit-content;
+  margin: 0.5rem auto;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 9999px;
+}
+
+.tamil-alert--rahu {
+  color: var(--kalam-rahu);
+}
+
+.tamil-alert--yama {
+  color: var(--kalam-yama);
+}
+
+.tamil-alert--kuligai {
+  color: var(--kalam-kuligai);
+}
+
+/* ── Lists ──────────────────────────────────────────── */
+
+.tamil-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  & > li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+  }
+
+  & > .tamil-list__current {
+    background-color: color-mix(in srgb, var(--gold-leaf) 10%, transparent);
+    border-color: color-mix(in srgb, var(--gold-leaf) 35%, transparent);
+  }
+}
+
+.tamil-list__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+
+  & > .tamil-note {
+    flex-basis: 100%;
+  }
+}
+
+.tamil-list__time {
+  flex-shrink: 0;
+  font-family: Cinzel, serif;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tamil-swatch {
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+}
+
+.tamil-swatch--rahu {
+  background-color: var(--kalam-rahu);
+}
+
+.tamil-swatch--yama {
+  background-color: var(--kalam-yama);
+}
+
+.tamil-swatch--kuligai {
+  background-color: var(--kalam-kuligai);
+}
+
+/* ── Festivals and household rites ──────────────────── */
+
+.tamil-entry {
+  padding-block: 0.625rem;
+
+  & + .tamil-entry {
+    border-top: 1px solid color-mix(in srgb, var(--gold-dim) 20%, transparent);
+  }
+
+  & > summary {
+    position: relative;
+    padding-left: 1.25rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  & > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  & > summary::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--gold-dim);
+  }
+
+  &[open] > summary::before {
+    content: '▾';
+  }
+
+  & > p {
+    margin-top: 0.375rem;
+  }
+}
+
+.tamil-entry__when {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  font-size: 1rem;
+
+  & > strong {
+    color: var(--festival-text);
+  }
+}
+
+.tamil-entry__local {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--roman-red);
+}
+
+.tamil-entry__greeting [lang='ta'] {
+  color: var(--gold-leaf);
+}
+
+/* ── Tirukkural ─────────────────────────────────────── */
+
+.tamil-kural {
+  text-align: center;
+
+  & blockquote > p {
+    margin-bottom: 0.5rem;
+  }
+
+  & blockquote > [lang='ta'] {
+    color: var(--gold-leaf);
+  }
+}
+
+/* ── Nothing under 16px on the Tamil page, shared chrome included ─────────
+   `html` matters: the navigation tabs carry data-civ too. */
+
+html[data-civ='tamilakam'] {
+  & .skip-link,
+  & .menu-heading,
+  & .menu-item-desc,
+  & .travel-banner,
+  & .travel-location-note,
+  & .toolbar-btn,
+  & .app-footer,
+  & .footer-motto-es,
+  & .info-section-motto-es,
+  & .info-section-civ-motto,
+  & .bottom-nav .tab-label,
+  & [class^='ccp-'],
+  & [class^='custom-weather-'],
+  & .custom-weather-modal__header-text h3,
+  & .loc-btn__label {
+    font-size: max(1rem, 16px);
+  }
+
+  /* The larger text wraps instead of being cut. */
+  & .menu-item-desc {
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  & .travel-banner {
+    flex-wrap: wrap;
+    justify-content: center;
+    line-height: 1.4;
+  }
+
+  & .travel-banner-time {
+    white-space: normal;
+    text-align: center;
+  }
+
+  & .app-footer,
+  & .footer-motto-es {
+    line-height: 1.5;
+  }
+
+  & .info-section h4 {
+    text-align: left;
+  }
+
+  /* Dialogs: two columns still fit on a 360px phone. */
+  & .loc-btn {
+    min-width: 0;
+    padding-inline: 0.25rem;
+  }
+
+  & .loc-btn__label {
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & .custom-weather-modal__presets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  & .custom-weather-modal__preset-btn {
+    padding-inline: 0.3rem;
+    letter-spacing: 0;
+
+    & span:first-child {
+      white-space: normal;
+    }
+  }
+
+  /* Six labels must fit across a 360px phone. */
+  & .bottom-nav .tab-label {
+    font-family: 'IM Fell English', 'Noto Serif Tamil', serif;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}

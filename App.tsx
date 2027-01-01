@@ -31,7 +31,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar } from '@capacitor/status-bar';
 import { CivilizationProvider, useCivilization } from './contexts/CivilizationContext';
 import GlossedTerm from './components/GlossedTerm';
-import { BABYLONIAN_UI_TERMS, GlossedTerm as Term } from './utils/civLabels';
+import { BABYLONIAN_UI_TERMS, TAMIL_UI_TERMS, GlossedTerm as Term } from './utils/civLabels';
 import {
   AuroraLayer,
   CustomWeatherConfig,
@@ -48,7 +48,15 @@ const ChineseClock = lazy(() => import('./components/ChineseClock'));
 const BabylonianClock = lazy(() => import('./components/BabylonianClock'));
 const EgyptianCalendarInfo = lazy(() => import('./components/EgyptianCalendarInfo'));
 const BabylonianCalendarInfo = lazy(() => import('./components/BabylonianCalendarInfo'));
+const TamilClock = lazy(() => import('./components/TamilClock'));
+const TamilCalendarInfo = lazy(() => import('./components/TamilCalendarInfo'));
+const TamilHero = lazy(() => import('./components/TamilHero'));
+const TamilHours = lazy(() => import('./components/TamilHours'));
+const TamilCulture = lazy(() => import('./components/TamilCulture'));
 const CivilCalendarDatePicker = lazy(() => import('./components/CivilCalendarDatePicker'));
+
+// Civilizations whose page has none of the Greco-Roman supplementary panels.
+const WITHOUT_CLASSICAL_PANELS = new Set(['zhongguo', 'tamilakam']);
 
 // Default to Basilea
 const DEFAULT_LAT = 47.5632;
@@ -264,8 +272,11 @@ const AppContent: React.FC = () => {
     setModernTime(new Date());
   };
 
-  // Mobile-menu headings: Latin, or Akkadian + Spanish gloss on the Babylonian page.
-  const menuHeading = (latin: string, term: Term) =>
+  const hasClassicalPanels = !WITHOUT_CLASSICAL_PANELS.has(civilization);
+
+  // Mobile-menu headings: Latin, or Akkadian + Spanish gloss on the Babylonian page,
+  // or Tamil and Spanish on the Tamil page.
+  const menuHeading = (latin: string, term: Term, tamil: string) =>
     civilization === 'babylonia' ? (
       <GlossedTerm
         term={term}
@@ -274,7 +285,7 @@ const AppContent: React.FC = () => {
         glossClassName="menu-gloss-babylonian"
       />
     ) : (
-      <span className="menu-heading">{latin}</span>
+      <span className="menu-heading">{civilization === 'tamilakam' ? tamil : latin}</span>
     );
 
   let clockComponent = null;
@@ -312,6 +323,16 @@ const AppContent: React.FC = () => {
           isTimeTraveling={isTimeTraveling}
         />
       );
+    } else if (civilization === 'tamilakam') {
+      clockComponent = (
+        <TamilClock
+          modernTime={modernTime}
+          weather={effectiveWeather}
+          currentLat={latitude}
+          currentLng={longitude}
+          timezone={locationTimezone}
+        />
+      );
     } else {
       clockComponent = (
         <RomanClock
@@ -334,6 +355,17 @@ const AppContent: React.FC = () => {
     hourPanel = <EgyptianHours currentDate={modernTime} lat={latitude} lng={longitude} />;
   } else if (civilization === 'babylonia') {
     hourPanel = <BabylonianSkyDiary currentDate={modernTime} lat={latitude} lng={longitude} />;
+  } else if (civilization === 'tamilakam') {
+    hourPanel = (
+      <Suspense fallback={null}>
+        <TamilHours
+          currentDate={modernTime}
+          lat={latitude}
+          lng={longitude}
+          timezone={locationTimezone}
+        />
+      </Suspense>
+    );
   } else {
     hourPanel = <PlanetaryPositions currentDate={modernTime} lat={latitude} lng={longitude} />;
   }
@@ -378,7 +410,7 @@ const AppContent: React.FC = () => {
             >
               <MapPin className="menu-item-icon" />
               <span className="menu-item-content">
-                {menuHeading('Locus', BABYLONIAN_UI_TERMS.place)}
+                {menuHeading('Locus', BABYLONIAN_UI_TERMS.place, TAMIL_UI_TERMS.place)}
                 <span className="menu-item-desc">{currentLocationName}</span>
               </span>
             </button>
@@ -392,7 +424,7 @@ const AppContent: React.FC = () => {
             >
               <CloudSun className="menu-item-icon" />
               <span className="menu-item-content">
-                {menuHeading('Caelum', BABYLONIAN_UI_TERMS.sky)}
+                {menuHeading('Caelum', BABYLONIAN_UI_TERMS.sky, TAMIL_UI_TERMS.sky)}
                 <span className={`menu-item-desc${customWeather.aurora ? ' is-aurora' : ''}`}>
                   {customWeatherLabel(customWeather)}
                 </span>
@@ -411,7 +443,7 @@ const AppContent: React.FC = () => {
               >
                 <Sparkles className={`menu-item-icon${t.on ? ' is-aurora' : ''}`} />
                 <span className="menu-item-content">
-                  {menuHeading('Aurora', BABYLONIAN_UI_TERMS.sky)}
+                  {menuHeading('Aurora', BABYLONIAN_UI_TERMS.sky, TAMIL_UI_TERMS.aurora)}
                   <span className={`menu-item-desc${t.on ? ' is-aurora' : ''}`}>
                     {t.name} · {t.on ? 'Activada' : 'Desactivada'}
                   </span>
@@ -428,7 +460,7 @@ const AppContent: React.FC = () => {
             >
               <Hourglass className={`menu-item-icon${isTimeTraveling ? ' is-travel' : ''}`} />
               <span className="menu-item-content">
-                {menuHeading('Tempus', BABYLONIAN_UI_TERMS.day)}
+                {menuHeading('Tempus', BABYLONIAN_UI_TERMS.day, TAMIL_UI_TERMS.time)}
                 <span className={`menu-item-desc${isTimeTraveling ? ' is-travel' : ''}`}>
                   {isTimeTraveling ? 'Viajando' : 'Fecha actual'}
                 </span>
@@ -540,6 +572,23 @@ const AppContent: React.FC = () => {
               </Suspense>
             )}
 
+            {civilization === 'tamilakam' && (
+              <Suspense fallback={null}>
+                <TamilHero
+                  currentDate={modernTime}
+                  weather={effectiveWeather}
+                  lat={latitude}
+                  lng={longitude}
+                />
+                <TamilCalendarInfo
+                  currentDate={modernTime}
+                  lat={latitude}
+                  lng={longitude}
+                  timezone={locationTimezone}
+                />
+              </Suspense>
+            )}
+
             {clockComponent && (
               <div className="clock-wrapper">
                 <Suspense fallback={null}>{clockComponent}</Suspense>
@@ -564,11 +613,14 @@ const AppContent: React.FC = () => {
 
           {/* RIGHT COLUMN — supplementary content */}
           <div className="main-col-right">
-            {civilization !== 'zhongguo' && <SententiaDiei currentDate={modernTime} />}
-            {civilization !== 'zhongguo' && civilization !== 'babylonia' && (
-              <SortesVergilianae />
+            {civilization === 'tamilakam' && (
+              <Suspense fallback={null}>
+                <TamilCulture currentDate={modernTime} lat={latitude} lng={longitude} />
+              </Suspense>
             )}
-            {civilization !== 'zhongguo' && civilization !== 'babylonia' && (
+            {hasClassicalPanels && <SententiaDiei currentDate={modernTime} />}
+            {hasClassicalPanels && civilization !== 'babylonia' && <SortesVergilianae />}
+            {hasClassicalPanels && civilization !== 'babylonia' && (
               <OvidianLore modernTime={modernTime} />
             )}
           </div>
@@ -577,7 +629,7 @@ const AppContent: React.FC = () => {
         {/* end two-column grid */}
 
         {/* FULL-WIDTH items below both columns */}
-        {civilization !== 'zhongguo' && civilization !== 'babylonia' && (
+        {hasClassicalPanels && civilization !== 'babylonia' && (
           <ProvinciaInfo
             latitude={latitude}
             longitude={longitude}
@@ -590,7 +642,7 @@ const AppContent: React.FC = () => {
           <EclipseForecast currentDate={modernTime} latitude={latitude} longitude={longitude} />
         )}
 
-        {civilization !== 'zhongguo' && (
+        {hasClassicalPanels && (
           <div className="mobile-only">
             <Controls
               latitude={latitude}
@@ -601,7 +653,7 @@ const AppContent: React.FC = () => {
           </div>
         )}
 
-        {civilization !== 'zhongguo' && (
+        {hasClassicalPanels && (
           <div className="mobile-only">
             <LocationSelector
               onUpdateLocation={handleUpdateLocation}
@@ -625,7 +677,8 @@ const AppContent: React.FC = () => {
           {travelModalOpen &&
             (civilization === 'hellas' ||
             civilization === 'aegyptus' ||
-            civilization === 'babylonia' ? (
+            civilization === 'babylonia' ||
+            civilization === 'tamilakam' ? (
               <CivilCalendarDatePicker
                 civilization={civilization}
                 initialDate={modernTime}

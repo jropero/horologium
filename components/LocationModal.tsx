@@ -4,7 +4,7 @@ import { Geolocation } from '@capacitor/geolocation';
 import { LOCATIONS } from '../utils/locations';
 import { useCivilization } from '../contexts/CivilizationContext';
 import GlossedTerm from './GlossedTerm';
-import { BABYLONIAN_UI_TERMS as BAB } from '../utils/civLabels';
+import { BABYLONIAN_UI_TERMS as BAB, TAMIL_UI_TERMS } from '../utils/civLabels';
 import './LocationModal.css';
 
 interface LocationModalProps {
@@ -91,7 +91,9 @@ const LocationModal: React.FC<LocationModalProps> = ({
             <Map />
           </div>
           <h3 className="location-modal__title">
-            {civilization === 'babylonia' ? <GlossedTerm term={BAB.place} /> : 'Selectio Loci'}
+            {civilization === 'babylonia' && <GlossedTerm term={BAB.place} />}
+            {civilization === 'tamilakam' && TAMIL_UI_TERMS.place}
+            {civilization !== 'babylonia' && civilization !== 'tamilakam' && 'Selectio Loci'}
           </h3>
           <div className="location-modal__divider" />
         </div>

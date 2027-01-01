@@ -6,7 +6,7 @@ Implementation notes for components in this directory. Shared architecture and c
 
 ## Hero scene kit (procedural landscapes)
 
-Shared toolkit for the procedural hero scenes of Rome (`RomanScene`), Hellas (`HellenicScene`), Babylonia (`BabylonianScene`) and Zhongguo (`ChineseScene`). Civilization-specific code is only the landscape geometry, the palette (`SceneLight` plus any extra CSS variables) and the composition. Ground fills should reach y ≥ 206: on some phone sizes the heroes show slightly below y 200.
+Shared toolkit for the procedural hero scenes of Rome (`RomanScene`), Hellas (`HellenicScene`), Babylonia (`BabylonianScene`) , Zhongguo (`ChineseScene`) and Tamilakam (`TamilScene`). Civilization-specific code is only the landscape geometry, the palette (`SceneLight` plus any extra CSS variables) and the composition. Ground fills should reach y ≥ 206: on some phone sizes the heroes show slightly below y 200.
 
 - **`utils/sceneKit.ts`** (geometry only): `SCENE_X0`/`SCENE_X1`/`SCENE_W` (−40…340: the 16:9 heroes show x −30…330 of the 3:2 viewBox, so every full-width layer must cover this span), `seededRandom`, the `Pen` path builder (local units, u right / v up, `flip` mirrors so monuments face the centre; only M/L/C/Z; `gap()` cuts real holes), `buildShape()` + `ShapeDraw`/`ShapeKit` (body, relief, detail, openings, windows, torches), `ridge()`, `tufts()`, the `SceneLight` type and `sceneLightStyle()`.
 - **`utils/layeredRidges.ts`** (derived from Cliff Pyles' CodePen "Imaginary Horizons", MIT, credited in each derived file): the pen's layered ridges, used by Rome's horizon backdrop and the Qinling. `layeredRidge(depth, rough, box, rand)` samples one ridge every `RIDGE_STEP` (4) across x −40…340 with the pen's terrain (peak wave, two rolling waves, grit; farther = higher base, taller and sharper); the `RidgeBox` maps the pen's percentages into the viewBox (`top`, `span`, `peakLimit`, `floor`) and takes optional knobs (`ampScale`, `freqScale`, `sharpBoost`, `calm`) that leave the pen exactly as it is when omitted (tested: Rome depends on it). `ridgeOutline()` closes a smooth crest down to a floor; `crestAt()` evaluates the same curve (for trees, strokes, dots). Tests: `tests/layeredRidges.test.ts`.
@@ -166,3 +166,16 @@ Planetary hours and the planetary week are Greco-Roman (Cassius Dio 37.18–19; 
   - Zhongguo: a note that the 七曜 week came with the 宿曜经 (759).
 - **`EgyptianHours.tsx`** — Aegyptus. The 12 hour goddesses of the current half: night from the Amduat (Hornung), day from the Book of the Day (Müller-Roth 2008, lower confidence). Data in `utils/egyptianHoursData.ts`; transliterations only where verified.
 - **`BabylonianSkyDiary.tsx`** — Babylonia. Time since sunset/sunrise in bēru and UŠ, the watch (`getWatch` in `babylonianCalendarUtils.ts`, names after Streck, RlA "Tag"), and the five planets as in the Astronomical Diaries: logogram + Akkadian name, sign, ina NIM / ina ŠÚ, UŠ (station). No Diaries term for retrograde is attested, so it is Spanish only. Planet state comes from `utils/planetSkyState.ts`.
+
+---
+
+## Tamil page
+
+`TamilCalendarInfo` (date, natchathiram, tithi, month grid), `TamilClock` (dial of 60 nazhigai; sunrise at the left, clockwise; the outer arcs are Rahu kalam, Yamagandam and Kuligai), `TamilHours` (periods and horai) and `TamilCulture` (Tirukkural couplet of the day, coming festivals, words of the household puja). All share `Tamil.css`.
+
+- **Minimum font size 16px**, shared chrome included: the `html[data-civ='tamilakam']` block at the end of `Tamil.css` raises menu, navigation, footer, date picker and weather dialog. Add any new shared small text there, and check six navigation labels at 360px.
+- **Hero** (`TamilHero.tsx`, `TamilScene.tsx`, `TamilScene.css`, prefix `ts-`): Thanjavur c. 1010 from the north looking south, so the gateways (east) are on the left and sun and moon keep their real azimuth. Geometry and sources are in `utils/tamilLandscape.ts`; the tower is to scale, distances along the axis are shortened. Don't add the Nandi pavilion, the Amman and Subrahmanya shrines or the fort: they are later.
+- **Festive scenes**: `getFestiveScene` lights a row of lamps on Deepavali and Karthigai Deepam and boils the pot on Thai Pongal. Tests: `tests/tamilLandscape.test.ts`.
+- Every Tamil term shows its common Latin spelling and a Spanish gloss (`TamilTermText.tsx`). Tamil text carries `lang="ta"`, which selects `Noto Serif Tamil` (self-hosted, OFL).
+- Times are formatted in `locationTimezone`. Festival dates are device-local noons: format them without a `timeZone`.
+- The tone is for someone who wants to know living neighbours: describe practices, don't judge them, and say when customs differ between families.

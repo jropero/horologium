@@ -78,6 +78,7 @@ export interface CivLabels {
   civToggleAegyptus: string;
   civToggleZhongguo: string;
   civToggleBabylonia: string;
+  civToggleTamilakam: string;
 }
 
 export const getRomanLabels = (): CivLabels => ({
@@ -146,6 +147,7 @@ export const getRomanLabels = (): CivLabels => ({
   civToggleAegyptus: 'Aegyptus',
   civToggleZhongguo: '中国',
   civToggleBabylonia: 'Babilonia',
+  civToggleTamilakam: 'தமிழ்',
 });
 
 /** Latin strings of the roads layer on the Roman map (RomanMapCanvas, Rome only). */
@@ -267,6 +269,7 @@ export const getHellenicLabels = (): CivLabels => ({
   civToggleAegyptus: 'Aegyptus',
   civToggleZhongguo: '中国',
   civToggleBabylonia: 'Babilonia',
+  civToggleTamilakam: 'தமிழ்',
 });
 
 export const getEgyptianLabels = (): CivLabels => ({
@@ -336,6 +339,7 @@ export const getEgyptianLabels = (): CivLabels => ({
   civToggleAegyptus: 'Aegyptus',
   civToggleZhongguo: '中国',
   civToggleBabylonia: 'Babilonia',
+  civToggleTamilakam: 'தமிழ்',
 });
 
 export const getChineseLabels = (): CivLabels => ({
@@ -405,6 +409,7 @@ export const getChineseLabels = (): CivLabels => ({
   civToggleAegyptus: 'Aegyptus',
   civToggleZhongguo: '中国',
   civToggleBabylonia: 'Babilonia',
+  civToggleTamilakam: 'தமிழ்',
 });
 
 export const getBabylonianLabels = (): CivLabels => ({
@@ -476,6 +481,7 @@ export const getBabylonianLabels = (): CivLabels => ({
   civToggleAegyptus: 'Aegyptus',
   civToggleZhongguo: '中国',
   civToggleBabylonia: 'Bābilim',
+  civToggleTamilakam: 'தமிழ்',
 });
 
 // Akkadian headings (with Spanish gloss) that replace the Latin headings of the shared
@@ -486,6 +492,85 @@ export interface GlossedTerm {
   akk: string;
   es: string;
 }
+
+export const getTamilLabels = (): CivLabels => ({
+  appTitle: 'NAATKAATTI',
+  appSubtitle: 'தமிழ்',
+  footerMotto: 'யாதும் ஊரே யாவரும் கேளிர்',
+  footerMottoEs:
+    'Todo lugar es mi pueblo, todos son mi gente (Kaniyan Pungundranar, Purananuru 192)',
+  loadingText: 'Consultando el almanaque...',
+
+  dayLabel: 'பகல்',
+  nightLabel: 'இரவு',
+  civilDayPartLabel: 'சிறுபொழுது',
+  planetaryRulerLabel: 'ஹோரை',
+  monthTutelaLabel: 'மாதம்',
+
+  sunriseLabel: 'Amanecer',
+  sunsetLabel: 'Ocaso',
+  hourLengthLabel: 'நாழிகை',
+  minuteUnit: 'minutos',
+
+  skyLabel: 'வானம்',
+  windLabel: 'காற்று',
+
+  longCountLabel: '',
+  tzolkinLabel: '',
+  haabLabel: '',
+  wayebWarning: '',
+
+  calendarTitle: 'தமிழ் நாட்காட்டி',
+  calendarSubtitle: 'Calendario tamil',
+  todayLabel: 'இன்று',
+  godOfDayTitle: '',
+  festivalLabel: 'பண்டிகை',
+  calendarInfoTitle: '',
+
+  quoteTitle: '',
+
+  oracleTitle: '',
+  oracleSubtitle: '',
+  oracleOpenBook: '',
+  oracleConsultAgain: '',
+  oracleConsulting: '',
+  oraclePrompt: '',
+
+  regionTitle: '',
+  regionFallback: '',
+  regionFallbackDesc: '',
+  distanceTitle: '',
+  distanceUnit: '',
+  distanceFromLabel: '',
+
+  controlsTitle: '',
+  computeBtn: '',
+  findMeBtn: '',
+  controlsFooter: '',
+
+  infoTitle: 'Sobre el calendario tamil',
+  infoFirstLetter: 'E',
+  infoParagraph1:
+    'l calendario tamil sigue al Sol. Cada mes empieza cuando el Sol entra en un signo del zodíaco medido respecto a las estrellas; si entra antes de la puesta de sol, el mes comienza ese mismo día, y si no, al siguiente. El año empieza a mediados de abril y lleva uno de los sesenta nombres de un ciclo que se repite.',
+  infoParagraph2:
+    'Es un calendario vivo: fija fiestas y bodas, y ayuda a elegir el momento para empezar algo. La app usa el cálculo astronómico moderno (Thirukkanitha) con la puesta de sol de Chennai. Algunos templos y familias siguen el almanaque tradicional Vakya, que a veces da otra hora o un día de diferencia.',
+  infoBottomMotto: '',
+
+  civToggleRome: 'Roma',
+  civToggleHellas: 'Ἑλλάς',
+  civToggleAegyptus: 'Aegyptus',
+  civToggleZhongguo: '中国',
+  civToggleBabylonia: 'Babilonia',
+  civToggleTamilakam: 'தமிழ்',
+});
+
+/** Headings of the shared menus and dialogs on the Tamil page. */
+export const TAMIL_UI_TERMS = {
+  place: 'இடம் · Lugar',
+  sky: 'வானம் · Cielo',
+  time: 'நேரம் · Tiempo',
+  aurora: 'Aurora',
+};
 
 export const BABYLONIAN_UI_TERMS = {
   place: { akk: 'Ašru', es: 'Lugar' },

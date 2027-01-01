@@ -248,6 +248,27 @@ main:focus {
   --app-bg-repeat: no-repeat;
 }
 
+/* === TAMILAKAM THEME === */
+
+/* Turmeric and vermilion (kumkum) on dark temple granite */
+[data-civ='tamilakam'] {
+  --ink: #1c110d;
+  --gold-leaf: #f5b82e; /* turmeric */
+  --gold-dim: #e0964a;
+  --parchment: #fbf0dc; /* rice flour */
+  --parchment-dark: #f0dcb8;
+  --midnight: #120a07;
+  --hatch-color: #3b1d12;
+  --festival-text: #fcd34d;
+  --roman-red: #ee5a3a; /* vermilion */
+  --app-bg-pattern:
+    radial-gradient(ellipse at 20% 15%, rgb(200 60 30 / 20%) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 85%, rgb(217 140 20 / 16%) 0%, transparent 55%),
+    linear-gradient(to bottom, #1c110d 0%, #120a07 100%);
+  --app-bg-size: cover;
+  --app-bg-repeat: no-repeat;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -857,6 +878,26 @@ main:focus {
   font-weight: 100 900;
   font-style: italic;
   font-display: swap;
+}
+
+/* Noto Serif Tamil (SIL OFL 1.1), Tamil subset. unicode-range keeps Latin text on the
+   other faces, so it can sit in any font stack and only loads when Tamil is shown. */
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  src: url('/assets/fonts/noto-serif-tamil-tamil-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+B82-BFA, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Noto Serif Tamil';
+  src: url('/assets/fonts/noto-serif-tamil-tamil-700.woff2') format('woff2');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+B82-BFA, U+200C-200D, U+25CC;
 }
 
 /* Responsive Fixes for Small Screens */

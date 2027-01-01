@@ -36,7 +36,9 @@ const InfoSection: React.FC = () => {
             <div className="info-section-fleuron">
               <span className="info-section-fleuron-mark">❦</span>
             </div>
-            <p className="info-section-motto">{labels.infoBottomMotto}</p>
+            {labels.infoBottomMotto && (
+              <p className="info-section-motto">{labels.infoBottomMotto}</p>
+            )}
             {labels.infoBottomMottoEs && (
               <p className="info-section-motto-es">{labels.infoBottomMottoEs}</p>
             )}
@@ -81,6 +83,28 @@ const InfoSection: React.FC = () => {
                   simbolizaban la debilidad del Ojo de Horus, mientras que la Luna representaba
                   al dios Seth.
                 </p>
+              </div>
+            )}
+
+            {civilization === 'tamilakam' && (
+              <div className="info-section-civ-block info-section-civ-block--tamilakam">
+                <h4 className="info-section-civ-title">
+                  <span>🪔</span>
+                  Las religiones de los tamiles
+                </h4>
+                <div className="info-section-civ-text">
+                  <p>
+                    Ser tamil es una lengua y una cultura, no una religión. La mayoría es hindú,
+                    y entre los tamiles de Sri Lanka destaca la devoción a Murugan. También hay
+                    cristianos, musulmanes y minorías jainistas y budistas, además de personas
+                    no creyentes.
+                  </p>
+                  <p>
+                    En Suiza, la mayoría de las personas de origen srilanqués son tamiles, y los
+                    tamiles son mayoría entre los hindúes del país, con una veintena de templos
+                    fundados desde los años noventa.
+                  </p>
+                </div>
               </div>
             )}
 

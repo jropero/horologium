@@ -27,22 +27,22 @@ npx cap open android                    # Open Android Studio
 
 ## Architecture
 
-**Horologium Romanum** is a PWA + Android app that converts modern time into the temporal systems of five ancient civilizations using precise astronomical algorithms. No backend — all computation is client-side.
+**Horologium Romanum** is a PWA + Android app that converts modern time into the temporal systems of five ancient civilizations, plus the living Tamil calendar, using precise astronomical algorithms. No backend — all computation is client-side.
 
 ### Civilization system
 
-The active civilization (`rome` | `hellas` | `aegyptus` | `babylonia` | `zhongguo`) is stored in `CivilizationContext` (`contexts/CivilizationContext.tsx`) and persisted to `localStorage`. It drives three parallel tracks:
+The active civilization (`rome` | `hellas` | `aegyptus` | `babylonia` | `zhongguo` | `tamilakam`) is stored in `CivilizationContext` (`contexts/CivilizationContext.tsx`) and persisted to `localStorage`. It drives three parallel tracks:
 
-- **Time calculation**: `utils/romanTimeUtils.ts`, `utils/hellenicTimeUtils.ts`, `utils/egyptianTimeUtils.ts`, `utils/babylonianCalendarUtils.ts`, `utils/chineseTimeUtils.ts` — each returns a civilization-specific time object. These functions receive `(Date, lat, lng)` and compute temporal hours, calendar date, moon phase, planetary ruler, etc.
-- **Clock component**: `RomanClock` for Rome and Hellas; `EgyptianClock` for Aegyptus; `BabylonianClock` for Babylonia; `ChineseClock` for Zhongguo.
-- **Calendar info bar**: `RomanCalendarInfo`, `HellenicCalendarInfo`, `EgyptianCalendarInfo`, `BabylonianCalendarInfo` — rendered conditionally in `App.tsx`. Zhongguo has no separate info bar; all content is embedded in `ChineseClock`.
+- **Time calculation**: `utils/romanTimeUtils.ts`, `utils/hellenicTimeUtils.ts`, `utils/egyptianTimeUtils.ts`, `utils/babylonianCalendarUtils.ts`, `utils/chineseTimeUtils.ts`, `utils/tamilCalendarUtils.ts` — each returns a civilization-specific time object. These functions receive `(Date, lat, lng)` and compute temporal hours, calendar date, moon phase, planetary ruler, etc.
+- **Clock component**: `RomanClock` for Rome and Hellas; `EgyptianClock` for Aegyptus; `BabylonianClock` for Babylonia; `ChineseClock` for Zhongguo; `TamilClock` for Tamilakam.
+- **Calendar info bar**: `RomanCalendarInfo`, `HellenicCalendarInfo`, `EgyptianCalendarInfo`, `BabylonianCalendarInfo`, `TamilCalendarInfo` — rendered conditionally in `App.tsx`. Zhongguo has no separate info bar; all content is embedded in `ChineseClock`.
 - **UI labels**: All strings are civilization-specific, sourced from `utils/civLabels.ts` via the context.
 
 ### Theming
 
 A single dark theme is driven by the `data-civ` HTML attribute (set in `App.tsx`), which selects civilization-specific CSS variable overrides in `index.css`. CSS custom properties on `:root`: `--ink`, `--gold-leaf`, `--gold-dim`, `--parchment`, `--parchment-dark`, `--midnight`, `--roman-red`, `--festival-text`, plus shared vars `--travel-accent` (time-travel amber, the same in every civilization — don't use `--festival-text` for it), `--font-body`, `--shadow-xl`, `--shadow-card`, `--blur-modal`, `--blur-card`, `--modal-max-w`, `--lh-prose`. Each `[data-civ="…"]` block overrides the colour tokens for its palette. Styling is plain CSS — no Tailwind; component-scoped CSS files live alongside each component in `components/`. Fonts: `Cinzel` (headings) and IM Fell English via `var(--font-body)` (body text; canvas code, which can't read CSS variables, names `"IM Fell English", Georgia, serif` directly). IM Fell has a single weight, so its `@font-face` rules cover 100–900: bold text uses the real glyphs instead of a synthesised faux bold. IM Fell's x-height is small, so on phones (`width < 768px`) body-face text uses `--font-body-size` (1.2rem): rules that set the face write `font-size: var(--font-body-size, <desktop size>)`, so only IM Fell grows and only on mobile. Adjust that one variable in `index.css` to tune it.
 
-**Global minimum font size: 12px** (`font-size: 0.75rem`) throughout the entire app. Never go below this — it applies globally, including modals and dense data tables.
+**Global minimum font size: 12px** (`font-size: 0.75rem`) throughout the entire app. Never go below this — it applies globally, including modals and dense data tables. On the Tamil page the minimum is **16px**, shared chrome included (rules at the end of `components/Tamil.css`).
 
 ### Weather
 

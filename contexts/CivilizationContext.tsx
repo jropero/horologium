@@ -5,10 +5,17 @@ import {
   getEgyptianLabels,
   getChineseLabels,
   getBabylonianLabels,
+  getTamilLabels,
   CivLabels,
 } from '../utils/civLabels';
 
-export type Civilization = 'rome' | 'hellas' | 'aegyptus' | 'zhongguo' | 'babylonia';
+export type Civilization =
+  | 'rome'
+  | 'hellas'
+  | 'aegyptus'
+  | 'zhongguo'
+  | 'babylonia'
+  | 'tamilakam';
 
 interface CivilizationContextType {
   civilization: Civilization;
@@ -43,6 +50,7 @@ export const CivilizationProvider: React.FC<CivilizationProviderProps> = ({ chil
   else if (civilization === 'hellas') labels = getHellenicLabels();
   else if (civilization === 'aegyptus') labels = getEgyptianLabels();
   else if (civilization === 'zhongguo') labels = getChineseLabels();
+  else if (civilization === 'tamilakam') labels = getTamilLabels();
 
   return (
     <CivilizationContext.Provider value={{ civilization, setCivilization, labels }}>

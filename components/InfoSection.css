@@ -177,6 +177,11 @@
   border-top: 2px solid rgb(251 113 133 / 20%);
 }
 
+.info-section-civ-block--tamilakam {
+  background-color: rgb(154 52 18 / 5%);
+  border-top: 2px solid rgb(234 88 12 / 25%);
+}
+
 /* Civ block heading */
 .info-section-civ-title {
   font-family: Cinzel, serif;
@@ -201,6 +206,10 @@
 
 .info-section-civ-block--zhongguo .info-section-civ-title {
   color: #9f1239;
+}
+
+.info-section-civ-block--tamilakam .info-section-civ-title {
+  color: #9a3412;
 }
 
 /* Civ block body text */

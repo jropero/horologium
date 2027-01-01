@@ -103,6 +103,10 @@
   color: #e11d48;
 }
 
+.bottom-nav .tab.active[data-civ='tamilakam'] {
+  color: #f5b82e;
+}
+
 /* Active indicator dot */
 .bottom-nav .tab-indicator {
   position: absolute;
@@ -138,6 +142,10 @@
 
 .bottom-nav .tab.active[data-civ='zhongguo'] .tab-indicator {
   box-shadow: 0 0 12px rgb(225 29 72 / 40%);
+}
+
+.bottom-nav .tab.active[data-civ='tamilakam'] .tab-indicator {
+  box-shadow: 0 0 12px rgb(245 184 46 / 40%);
 }
 
 /* Icon wrapper */
