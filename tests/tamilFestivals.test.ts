@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vite-plus/test';
 import { CHENNAI, getTamilDay } from '../utils/tamilCalendarUtils';
 import { TAMIL_FESTIVALS } from '../utils/tamilCultureData';
-import { getFestivalDay, getFestiveScene, getUpcomingFestivals } from '../utils/tamilFestivals';
+import {
+  getFestivalDay,
+  getFestiveScene,
+  getTamilYearMonths,
+  getUpcomingFestivals,
+} from '../utils/tamilFestivals';
 
 const DAY_MS = 86400000;
 // Drik Panchang's lists are computed for New Delhi.
@@ -116,6 +121,30 @@ describe('getUpcomingFestivals', () => {
   it('includes the festival of the day itself', () => {
     const [first] = upcoming('2027-01-15T12:00Z');
     expect([first.festival.latin, first.daysAway]).toEqual(['Thai Pongal', 0]);
+  });
+});
+
+describe('getTamilYearMonths', () => {
+  it('covers the year without gaps and keeps every festival', () => {
+    for (const year of [2024, 2026, 2027]) {
+      const months = getTamilYearMonths(year);
+      const days = months.reduce((n, m) => n + m.length, 0);
+      expect(months).toHaveLength(12);
+      expect([365, 366]).toContain(days);
+      months.slice(1).forEach((m, i) => {
+        expect(m.start).toBe(months[i].start + months[i].length);
+      });
+      const placed = months.flatMap(m => m.festivals).length;
+      const dated = TAMIL_FESTIVALS.filter(f => getFestivalDay(f.rule, year) !== null).length;
+      expect(placed).toBe(dated);
+    }
+  });
+
+  it('puts Bhogi in Margazhi and Pongal in Thai', () => {
+    const names = (i: number) =>
+      getTamilYearMonths(2026)[i].festivals.map(f => f.festival.latin);
+    expect(names(8)).toContain('Bhogi');
+    expect(names(9)).toEqual(['Thai Pongal', 'Mattu Pongal', 'Kaanum Pongal', 'Thaipusam']);
   });
 });
 

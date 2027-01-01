@@ -18,23 +18,71 @@ interface Props {
   timezone: string;
 }
 
-const DOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const SWAG = 76;
+const SWAGS = [0, 1, 2, 3];
+const LEAVES = [1, 2, 3, 4, 5, 6, 7];
+const KNOTS = [0, 1, 2, 3, 4];
+const PETALS = [0, 45, 90, 135, 180, 225, 270, 315];
 
-/** A band of loops around a row of dots, after the pulli kolam of the threshold. */
-const KolamBand: React.FC = () => (
-  <svg className="tamil-kolam" viewBox="0 0 180 28" aria-hidden="true">
-    {DOTS.map(i => {
-      const x = 10 + i * 20;
+/** The garland of mango leaves and marigolds hung over the door to welcome guests. */
+const Thoranam: React.FC = () => (
+  <svg className="tamil-thoranam" viewBox="0 0 320 50" aria-hidden="true">
+    {SWAGS.map(i => {
+      const x0 = 8 + i * SWAG;
       return (
         <g key={i}>
-          <circle cx={x} cy="14" r="1.6" className="tamil-kolam__dot" />
+          {LEAVES.map(j => {
+            const t = j / 8;
+            // On the curve of the cord, which hangs 14 units at its middle.
+            const y = 9 + 56 * t * (1 - t);
+            return (
+              <g
+                key={j}
+                transform={`translate(${x0 + t * SWAG} ${y}) rotate(${(0.5 - t) * 24})`}
+              >
+                <path
+                  d="M0 0C4.6 5 4 14 0 21C-4 14 -4.6 5 0 0Z"
+                  className={`tamil-thoranam__leaf${j % 2 ? '' : ' tamil-thoranam__leaf--dark'}`}
+                />
+                <path d="M0 2V17" className="tamil-thoranam__vein" />
+              </g>
+            );
+          })}
           <path
-            d={`M${x - 10} 14C${x - 5} 1 ${x + 5} 1 ${x + 10} 14C${x + 5} 27 ${x - 5} 27 ${x - 10} 14Z`}
+            d={`M${x0} 9Q${x0 + SWAG / 2} 37 ${x0 + SWAG} 9`}
+            className="tamil-thoranam__cord"
           />
-          <path d={`M${x} 2L${x + 6} 14L${x} 26L${x - 6} 14Z`} />
         </g>
       );
     })}
+    {KNOTS.map(i => (
+      <g key={i} transform={`translate(${8 + i * SWAG} 9)`}>
+        {PETALS.map(a => (
+          <circle
+            key={a}
+            cy="-4.4"
+            r="2.6"
+            transform={`rotate(${a})`}
+            className="tamil-thoranam__petal"
+          />
+        ))}
+        <circle r="3.6" className="tamil-thoranam__heart" />
+      </g>
+    ))}
+  </svg>
+);
+
+/** An oil lamp between two lines. */
+const LampDivider: React.FC = () => (
+  <svg className="tamil-lamp" viewBox="0 0 320 40" aria-hidden="true">
+    <path d="M24 29H128M192 29H296" className="tamil-lamp__line" />
+    {[134, 186].map(x => (
+      <circle key={x} cx={x} cy="29" r="2.4" className="tamil-lamp__bead" />
+    ))}
+    <circle cx="160" cy="14" r="13" className="tamil-lamp__glow" />
+    <path d="M160 4C165 11 165 15 160 20C155 15 155 11 160 4Z" className="tamil-lamp__flame" />
+    <path d="M143 21Q160 25 177 21Q174 33 160 33Q146 33 143 21Z" className="tamil-lamp__bowl" />
+    <path d="M152 36H168" className="tamil-lamp__line" />
   </svg>
 );
 
@@ -100,7 +148,7 @@ const TamilCalendarInfo: React.FC<Props> = ({ currentDate, lat, lng, timezone })
       <p className="tamil-greeting">
         <span lang="ta">{VANAKKAM.ta}</span> {VANAKKAM.latin} · {VANAKKAM.es}
       </p>
-      <KolamBand />
+      <Thoranam />
       <TamilTermText term={info.weekday} className="tamil-calendar__weekday" />
       <h2 className="tamil-calendar__date">
         <span className="tamil-calendar__month" lang="ta">
@@ -115,7 +163,8 @@ const TamilCalendarInfo: React.FC<Props> = ({ currentDate, lat, lng, timezone })
         Año <span lang="ta">{info.yearName.ta}</span> {info.yearName.latin} · Era de
         Tiruvalluvar {info.thiruvalluvarYear}
       </p>
-      <KolamBand />
+
+      <LampDivider />
 
       <dl className="tamil-facts">
         <div>

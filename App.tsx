@@ -51,6 +51,7 @@ const BabylonianCalendarInfo = lazy(() => import('./components/BabylonianCalenda
 const TamilClock = lazy(() => import('./components/TamilClock'));
 const TamilCalendarInfo = lazy(() => import('./components/TamilCalendarInfo'));
 const TamilHero = lazy(() => import('./components/TamilHero'));
+const TamilYearWheel = lazy(() => import('./components/TamilYearWheel'));
 const TamilHours = lazy(() => import('./components/TamilHours'));
 const TamilCulture = lazy(() => import('./components/TamilCulture'));
 const CivilCalendarDatePicker = lazy(() => import('./components/CivilCalendarDatePicker'));
@@ -586,6 +587,7 @@ const AppContent: React.FC = () => {
                   lng={longitude}
                   timezone={locationTimezone}
                 />
+                <TamilYearWheel currentDate={modernTime} lat={latitude} lng={longitude} />
               </Suspense>
             )}
 

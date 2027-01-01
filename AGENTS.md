@@ -29,3 +29,13 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+## IM Fell English looks smaller than its size
+
+The body face, IM Fell English (`var(--font-body)`), has a very small x-height: at 16px its letters are about 7px high and read like 13px in another font. A nominal size check does not catch this.
+
+- On phones (`width < 768px`) text in this face is at least **1.2rem** (19.2px), which reads like 16px.
+- Any CSS rule that sets or inherits this face with its own size must write `font-size: var(--font-body-size, <desktop size>)`. The variable is defined for phones only, in `index.css`. Never write a bare `font-size: 1rem` or smaller for it.
+- Canvas text can't read CSS variables. Multiply the size by a phone factor, as `bodyFaceScale()` does in `components/RomanMapCanvas.tsx`.
+- SVG text scales with its drawing: check the size it has on a 360px phone, not the number in the code.
+- `Cinzel` and `Noto Serif Tamil` don't have this problem.

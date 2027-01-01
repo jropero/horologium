@@ -7,6 +7,7 @@ import {
   getSankranti,
   getTamilDateOfDay,
 } from './tamilCalendarUtils';
+import { TAMIL_MONTHS, TamilMonth } from './tamilCalendarData';
 import { getMoonPhase, getSunTimes } from './solar';
 import { DecidingHour, FestivalRule, TAMIL_FESTIVALS, TamilFestival } from './tamilCultureData';
 
@@ -161,6 +162,32 @@ const festivalsOfYear = (year: number): YearEntry[] => {
   if (_yearCache.size > 20) _yearCache.clear();
   _yearCache.set(year, list);
   return list;
+};
+
+export interface TamilYearMonth {
+  /** 0 = Chithirai. */
+  index: number;
+  month: TamilMonth;
+  /** Day number of the month's first day. */
+  start: number;
+  length: number;
+  festivals: { festival: TamilFestival; dayNumber: number }[];
+}
+
+/** The Tamil year that begins in April of `year`: its months with their festivals. */
+export const getTamilYearMonths = (year: number): TamilYearMonth[] => {
+  const festivals = festivalsOfYear(year).toSorted((a, b) => a.dayNumber - b.dayNumber);
+  return TAMIL_MONTHS.map((month, index) => {
+    const start = getMonthStart(year, index);
+    const end = getMonthStart(year, index + 1);
+    return {
+      index,
+      month,
+      start,
+      length: end - start,
+      festivals: festivals.filter(f => f.dayNumber >= start && f.dayNumber < end),
+    };
+  });
 };
 
 const localDateOf = (entry: YearEntry, place: Place): Date | undefined => {

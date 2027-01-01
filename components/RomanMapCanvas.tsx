@@ -73,6 +73,13 @@ const MARKER = '#d62828';
 const ROAD = '#7a2618';
 const TRIBE = 'rgba(70,130,80,0.75)';
 const TRIBE_LABEL = 'rgba(50,110,60,0.85)';
+
+/**
+ * IM Fell English reads small, so phones enlarge it. The canvas can't read
+ * --font-body-size (index.css); this is its counterpart for the map labels.
+ */
+const bodyFaceScale = () => (window.innerWidth < 768 ? 1.35 : 1);
+
 const TRIBE_LABEL_ZOOM = 2;
 
 const ROAD_TILE_DEG = 5; // roads are grouped into tiles so only those near the strip are stroked
@@ -1130,7 +1137,9 @@ function RomanMapCanvas({
 
       // 7b. Tribe names: small italic labels at their centroid, from zoom 2.
       if (tribes && z >= TRIBE_LABEL_ZOOM) {
-        const tribeFontPx = Math.round(Math.min(18, 11 + (z - TRIBE_LABEL_ZOOM) * 2));
+        const tribeFontPx = Math.round(
+          Math.min(18, 11 + (z - TRIBE_LABEL_ZOOM) * 2) * bodyFaceScale(),
+        );
         ctx.font = `italic ${tribeFontPx}px "IM Fell English", Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1239,7 +1248,7 @@ function RomanMapCanvas({
       // and kept off them. A name repeats every ROAD_LABEL_SPACING px of its via and is
       // skipped where the road bends too sharply or leaves the strip.
       if (roadScene && z >= ROAD_LABEL_ZOOM) {
-        const fontPx = Math.round(clamp(9 + z, 12, 15)); // never under 12 px
+        const fontPx = Math.round(clamp(9 + z, 12, 15) * bodyFaceScale()); // never under 12 px
         const font = `italic ${fontPx}px "IM Fell English", Georgia, serif`;
         ctx.font = font;
         ctx.textAlign = 'center';
