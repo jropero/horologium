@@ -72,7 +72,7 @@ const PROVINCE_LABEL = 'rgba(122,84,24,0.8)';
 const MARKER = '#d62828';
 const ROAD = '#7a2618';
 const TRIBE = 'rgba(70,130,80,0.75)';
-const TRIBE_LABEL = 'rgba(50,110,60,0.85)';
+const TRIBE_LABEL = 'rgb(44,98,54)';
 
 /**
  * IM Fell English reads small, so phones enlarge it. The canvas can't read
@@ -1144,6 +1144,10 @@ function RomanMapCanvas({
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = TRIBE_LABEL;
+        // Parchment halo, as on the city names: many labels fall on the sea.
+        ctx.strokeStyle = colors.parchment;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
         // A name that would run over one already drawn waits for a closer zoom.
         const taken = new ScreenGrid(64);
         for (const t of tribes) {
@@ -1157,6 +1161,7 @@ function RomanMapCanvas({
           const box = [x - halfW, y - halfH, x + halfW, y + halfH] as const;
           if (taken.hitsRect(...box)) continue;
           taken.addRect(...box);
+          ctx.strokeText(t.name, x, y);
           ctx.fillText(t.name, x, y);
         }
       }
