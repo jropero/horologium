@@ -186,7 +186,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.5rem;
-  background-color: color-mix(in srgb, var(--ink) 85%, transparent);
+  background-color: var(--ink);
   overflow-y: auto;
   overscroll-behavior: contain;
 

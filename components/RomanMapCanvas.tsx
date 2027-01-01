@@ -50,7 +50,7 @@ const REGIO_ZOOM = 2; // below this, Italy gets one "Italia" label instead of 11
 const CREATURE_ZOOM = 3; // mythological creatures exist only from this zoom on
 const CREATURE_FADE = 0.6; // zoom range over which they fade from faint to full
 /** On-screen creature size in px: grows a little with zoom. */
-const creatureSize = (zoom: number) => 44 + 12 * (zoom - CREATURE_ZOOM);
+const creatureSize = (zoom: number) => 64 + 12 * (zoom - CREATURE_ZOOM);
 const MIN_CITIES = 50; // cities shown at minimum zoom; all of them at MAX_ZOOM
 const HIT_RADIUS = 16; // px, regardless of the drawn dot size
 const CLICK_SLOP = 6; // px of pointer travel before a press stops counting as a tap

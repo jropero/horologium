@@ -32,6 +32,7 @@ Heavy static datasets live in this directory:
 - **Tamilakam**: `tamilCalendarData.ts`, `tamilCultureData.ts`, `tirukkuralData.ts`
 - **Shared**: `sententiaeData.ts`, `apophthegmataData.ts`, `sortesVergilianae.ts`, `locations.ts`
 - The Roman map (`components/RomanMapCanvas.tsx` + `romanProvinces.ts`) draws klokantech/roman-empire layers from `public/assets/roman-map/`. `loadRomanMapData()` reads from `${import.meta.env.BASE_URL}assets/roman-map/` — `/r/` on the web, `./` in the Android APK — so the map is fully offline.
+- **Map creatures**: `romanMapCreatures.ts` holds the texts (classical Latin with its source; never invented) and positions, `romanCreatureArt.ts` one drawing per creature, `romanCreatureKit.ts` the shared shaded forms, limbs, scales, fur and feathers. Check any change at 64 px as well as enlarged: too many outlines turn black when small.
 
 ---
 
