@@ -78,7 +78,13 @@ jobs:
             exit 1
           fi
           tmp="$(mktemp)"
-          ssh-keyscan -T 10 -t ed25519 -p "$SSH_PORT" "$SSH_HOST" 2>/dev/null > "$tmp"
+          # The server sometimes doesn't answer at first: retry, here and in the upload.
+          for attempt in 1 2 3 4; do
+            ssh-keyscan -T 10 -t ed25519 -p "$SSH_PORT" "$SSH_HOST" 2>/dev/null > "$tmp" || true
+            [ -s "$tmp" ] && break
+            echo "No host key (attempt $attempt)" >&2
+            sleep $((attempt * 10))
+          done
           if [ ! -s "$tmp" ]; then
             echo "ssh-keyscan returned no ED25519 host key" >&2
             exit 1
@@ -92,6 +98,9 @@ jobs:
           fi
           install -m 600 "$tmp" ~/.ssh/known_hosts
           rm -f "$tmp"
-          rsync -az --delete --delay-updates \
-            -e "ssh -i $HOME/.ssh/deploy -p $SSH_PORT -o IdentitiesOnly=yes" \
-            dist/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          upload() {
+            rsync -az --delete --delay-updates \
+              -e "ssh -i $HOME/.ssh/deploy -p $SSH_PORT -o IdentitiesOnly=yes -o ConnectTimeout=20" \
+              dist/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          }
+          upload || { sleep 20; upload; } || { sleep 40; upload; }

@@ -144,7 +144,7 @@ main:focus {
 
 .skip-link {
   position: absolute;
-  transform: translateY(-100%);
+  transform: translateY(calc(-100% - 2px)); /* 2px: at −100% a hairline stays visible */
   left: 0;
   top: 0;
   padding: 0.5rem 1rem;

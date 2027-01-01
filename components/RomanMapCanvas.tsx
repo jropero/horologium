@@ -198,6 +198,13 @@ class ScreenGrid {
   }
 }
 
+type Box = [number, number, number, number];
+/** The first of the heights `ys` where a label centred on `x` runs over nothing in `grid`. */
+const firstFree = (grid: ScreenGrid, x: number, ys: number[], halfW: number, halfH: number) =>
+  ys
+    .map((y): Box => [x - halfW, y - halfH, x + halfW, y + halfH])
+    .find(box => !grid.hitsRect(...box));
+
 // Famous cities pinned to the top of the ranking, matched by name near these coordinates.
 const SEED_CITIES: [string, number, number][] = [
   ['Roma', 12.5, 41.9],
@@ -1117,53 +1124,47 @@ function RomanMapCanvas({
       const xMin = ox - HIT_RADIUS,
         xMax = ox + cw + HIT_RADIUS;
 
-      // 7. Province labels.
+      // Every name on the map shares this grid, so none runs over another: creatures
+      // first, then cities, roads and, last, tribes (which also keep off the provinces).
+      const placed = new ScreenGrid(64);
+      if (z >= CREATURE_ZOOM) {
+        const reach = creatureSize(z) * 0.42;
+        for (const c of CREATURES) {
+          const x = xOf(c.lng),
+            y = yOf(c.lat);
+          placed.addRect(x - reach, y - reach, x + reach, y + reach);
+        }
+      }
+
+      // 7. Province labels. One under a creature moves above or below it.
+      const provinceBoxes: Box[] = [];
+      const drawProvince = (text: string, x: number, y: number, px: number) => {
+        const halfW = ctx.measureText(text).width / 2;
+        const shift = creatureSize(z) * 0.42 + px;
+        const box = firstFree(placed, x, [y, y - shift, y + shift], halfW, px / 2);
+        if (!box) return;
+        provinceBoxes.push(box);
+        ctx.strokeText(text, x, (box[1] + box[3]) / 2);
+        ctx.fillText(text, x, (box[1] + box[3]) / 2);
+      };
       const fontPx = Math.round(Math.min(18, 9 + 3 * (z - 1)));
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = PROVINCE_LABEL;
+      ctx.strokeStyle = colors.parchment; // halo, for the part that falls on the sea
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
       for (const l of scene.labels) {
         if (l.regio && z < REGIO_ZOOM) continue;
         const x = xOf(l.lng);
         if (x < ox - 400 || x > ox + cw + 400) continue; // wider than any label
         ctx.font = `${l.regio ? Math.round(fontPx * 0.8) : fontPx}px Cinzel, serif`;
         if (z < 3 && l.widthDeg * s < ctx.measureText(l.text).width * 0.5) continue;
-        ctx.fillText(l.text, x, yOf(l.lat));
+        drawProvince(l.text, x, yOf(l.lat), fontPx);
       }
       if (z < REGIO_ZOOM && scene.italia) {
         ctx.font = `${fontPx}px Cinzel, serif`;
-        ctx.fillText('ITALIA', xOf(scene.italia.lng), yOf(scene.italia.lat));
-      }
-
-      // 7b. Tribe names: small italic labels at their centroid, from zoom 2.
-      if (tribes && z >= TRIBE_LABEL_ZOOM) {
-        const tribeFontPx = Math.round(
-          Math.min(18, 11 + (z - TRIBE_LABEL_ZOOM) * 2) * bodyFaceScale(),
-        );
-        ctx.font = `italic ${tribeFontPx}px "IM Fell English", Georgia, serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = TRIBE_LABEL;
-        // Parchment halo, as on the city names: many labels fall on the sea.
-        ctx.strokeStyle = colors.parchment;
-        ctx.lineWidth = 3;
-        ctx.lineJoin = 'round';
-        // A name that would run over one already drawn waits for a closer zoom.
-        const taken = new ScreenGrid(64);
-        for (const t of tribes) {
-          if (!t.name) continue;
-          const x = xOf(t.lngMid);
-          if (x < ox - 200 || x > ox + cw + 200) continue;
-          const y = yOf(t.latMid);
-          if (y < -20 || y > h + 20) continue;
-          const halfW = ctx.measureText(t.name).width / 2 + 2;
-          const halfH = tribeFontPx * 0.45;
-          const box = [x - halfW, y - halfH, x + halfW, y + halfH] as const;
-          if (taken.hitsRect(...box)) continue;
-          taken.addRect(...box);
-          ctx.strokeText(t.name, x, y);
-          ctx.fillText(t.name, x, y);
-        }
+        drawProvince('ITALIA', xOf(scene.italia.lng), yOf(scene.italia.lat), fontPx);
       }
 
       // 8. Cities: filled circles for towns, hollow squares for legionary fortresses.
@@ -1228,7 +1229,6 @@ function RomanMapCanvas({
         widths = new Float32Array(scene.cities.length).fill(NaN);
         labelWidthsRef.current.set(cityFont, widths);
       }
-      const placed = new ScreenGrid(64);
       const half = cityFont / 2;
       const gap = r + 2;
       for (let k = 0, shown = 0; k < named && shown < MAX_LABELS; k++) {
@@ -1343,6 +1343,39 @@ function RomanMapCanvas({
             else ctx.strokeText(g.ch, 0, 0);
           }
         ctx.setTransform(dpr, 0, 0, dpr, -dpr * ox, 0);
+      }
+
+      // 8c. Tribe names, from zoom 2: at their centroid, else just above or below it.
+      // One with no free spot waits for a closer zoom.
+      if (tribes && z >= TRIBE_LABEL_ZOOM) {
+        for (const box of provinceBoxes) placed.addRect(...box);
+        for (const { x, y } of hits) placed.addRect(x - r, y - r, x + r, y + r);
+        const tribeFontPx = Math.round(
+          Math.min(18, 11 + (z - TRIBE_LABEL_ZOOM) * 2) * bodyFaceScale(),
+        );
+        ctx.font = `italic ${tribeFontPx}px "IM Fell English", Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = TRIBE_LABEL;
+        // Parchment halo, as on the city names: many labels fall on the sea.
+        ctx.strokeStyle = colors.parchment;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        for (const t of tribes) {
+          if (!t.name) continue;
+          const x = xOf(t.lngMid);
+          if (x < ox - 200 || x > ox + cw + 200) continue;
+          const y = yOf(t.latMid);
+          if (y < -20 || y > h + 20) continue;
+          const halfW = ctx.measureText(t.name).width / 2 + 2;
+          const ys = [y, y - tribeFontPx, y + tribeFontPx];
+          const box = firstFree(placed, x, ys, halfW, tribeFontPx * 0.45);
+          if (!box) continue;
+          placed.addRect(...box);
+          const ty = (box[1] + box[3]) / 2;
+          ctx.strokeText(t.name, x, ty);
+          ctx.fillText(t.name, x, ty);
+        }
       }
 
       const sel = selectedRef.current;

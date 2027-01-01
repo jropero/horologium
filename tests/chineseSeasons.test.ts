@@ -269,8 +269,10 @@ describe('72 pentads', () => {
 
 describe('creature scale', () => {
   const nums = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  // One landscape per seed: building it again for every detail took most of the test time.
+  const lands = new Map(SEEDS.map(seed => [seed, generateChineseLandscape(seed)]));
   const ctxFor = (seed: number, creatureScale: number) => {
-    const land = generateChineseLandscape(seed);
+    const land = lands.get(seed)!;
     return { willowCrown: land.willows[0].crown, pinePerch: land.pine.perch, creatureScale };
   };
 
